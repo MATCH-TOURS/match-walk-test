@@ -13,7 +13,7 @@
   let M, actor, st = 'idle', ts = 0, cam = 0, crane = -1, phoneWorld = 0, xStop = 0, camStop = 0, last = 0, raf = 0;
 
   function metrics() {
-    const W = innerWidth, H = innerHeight, s = App.fitScale();
+    const W = innerWidth, H = App.vh(), s = App.fitScale();
     const k0 = clamp(0.42 * H / 389, 0.55, 1.3);
     const kin = Math.min(k0 * 0.62, 0.54 * 390 * s / 218);
     const kS = 196 * s / 304;
@@ -183,5 +183,6 @@
     // ручная прокрутка: Intro.advance(1.5) проигрывает полторы секунды интро сразу
     advance(sec) { manual = true; for (let i = 0, n = Math.round(sec * 60); i < n && st !== 'done'; i++) update(1 / 60); return st + ' ' + ts.toFixed(2); } };
 
-  if (/[?&]skip\b/.test(location.search) || window.MOBILE) { M = metrics(); st = 'idle'; finish(false); } else init();
+  // 01.12 Андрей: без анимации логотипа, сразу телефон с картой. Код интро цел, посмотреть: ?intro
+  if (!/[?&]intro\b/.test(location.search) || window.MOBILE) { M = metrics(); st = 'idle'; finish(false); } else init();
 })();

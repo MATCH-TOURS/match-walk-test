@@ -9,7 +9,7 @@
 .walk[data-layout="far"] .w-x, .walk[data-layout="far"] .w-go { top: 60px; }
 .w-go { right: 16px; top: 56px; gap: 8px; padding: 0 16px 0 14px; transition: top .6s var(--move), opacity .35s ease, transform .35s var(--spring), filter .2s; }
 .w-title { position: absolute; left: 72px; top: 56px; height: 44px; display: flex; align-items: center; font: 500 13px/16px "Ferro Grotesk"; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; transition: opacity .35s ease, transform .45s var(--spring); }
-.w-pill { right: 16px; top: 56px; padding: 0 14px; font-weight: 400; color: var(--muted); transition: opacity .35s ease, transform .35s var(--spring), filter .2s; }
+.w-pill { display: none; right: 16px; top: 56px; padding: 0 14px; font-weight: 400; color: var(--muted); transition: opacity .35s ease, transform .35s var(--spring), filter .2s; }
 .w-pill b { font: 500 17px/22px "Ferro Grotesk"; color: var(--ink-strong); display: inline-block; }
 .w-pill b.bump { animation: bump .5s var(--spring); }
 @keyframes bump { 0% { transform: translateY(8px); opacity: 0; } 100% { transform: none; opacity: 1; } }
@@ -123,8 +123,9 @@
 .mm-layer img { display: block; }
 .mm-vec { position: absolute; left: 0; top: 0; overflow: visible; }
 .mm-vec path { fill: none; stroke-linecap: round; stroke-linejoin: round; transition: opacity .4s ease; }
-.mm-route { stroke: #282828; }
-.mm-route-c { stroke: #FFFCF5; }
+.mm-route { stroke: #3B6CF0; }
+.mm-route-c { transition: opacity .4s ease; }
+.mm-route-c path { stroke: #3B6CF0; stroke-opacity: .09; }
 .mm-later { stroke: #282828; }
 .mm-zone { fill: #F2CF4A; transition: opacity .5s ease; }
 .mm-ripples { transition: opacity .5s ease; }
@@ -137,19 +138,17 @@
 .mm-badge { position: absolute; left: 0; top: 0; min-width: 24px; height: 24px; padding: 0 4px; border-radius: 12px; background: #282828; box-shadow: 0 0 0 2px #FFFCF5; color: #FFFCF5; font: 700 12.6px/24px "Ferro Grotesk"; text-align: center; transform-origin: 0 0; }
 .mm-badge.done { background: #CFC6B2; color: #464646; }
 .mm-glow { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: radial-gradient(circle, #F2CF4AF2 0%, #F2CF4A8C 55%, #F2CF4A00 100%); transition: opacity .6s ease; }
-.mm-aim { position: absolute; left: 0; top: 0; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, #F2CF4A 0%, #F2CF4A00 68%); transition: opacity .4s ease; }
 .mm-ring { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .mm-ring-c { fill: none; stroke: #1C1B19; }
 .mm-ticks line { stroke: #F0EADE; stroke-width: 1.2; }
 .mm-ticks line.card { stroke-width: 2.2; }
-.mm-arc { fill: none; stroke: #F2CF4A; stroke-linecap: butt; transition: opacity .4s ease; }
 .mm-disc { position: absolute; left: 0; top: 0; border-radius: 50%; background: #1C1B19; box-shadow: 0 0 0 2px #FFFCF5; color: #F0EADE; display: flex; align-items: center; justify-content: center; font: 700 10.5px/1 "Ferro Grotesk"; pointer-events: none; }
 .mm-sea { background: #2F4B5F; }
 .mm-tgt { background: #282828; color: #FFFCF5; transition: opacity .3s ease; }
 /* тёмная карта (линогравюра): светлая кромка между ободком и картой, путь жёлтый с тёмной обводкой — тёмный тонет среди светлых улиц */
 .mm.dark .mm-clip { background: #262420; box-shadow: inset 0 0 0 calc(var(--rw, 8px) + 1.5px) #EFE7D6; }
 .mm.dark .mm-route { stroke: #F2CF4A; }
-.mm.dark .mm-route-c { stroke: #262420; }
+.mm.dark .mm-route-c path { stroke: #F2CF4A; }
 .mm.dark .mm-later { stroke: #EFE7D6; }
 .mm-drop { position: absolute; left: 50%; top: 50%; width: 80px; height: 80px; margin: -40px 0 0 -40px; pointer-events: none; filter: drop-shadow(0 3px 3px #28282859); }
 

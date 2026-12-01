@@ -41,7 +41,7 @@
 .sheet-wrap.on { pointer-events: auto; }
 .sheet-dim { position: absolute; inset: 0; background: #1C1B1966; opacity: 0; transition: opacity .4s ease; }
 .sheet-wrap.on .sheet-dim { opacity: 1; }
-.sheet { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 4px 4px 0 0; background: var(--j-bg); box-shadow: var(--j-ring); padding: 8px 16px 0; transform: translateY(105%); transition: transform .5s var(--sheet); touch-action: none; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--j-bg); padding: 8px 16px 0; transform: translateY(105%); transition: transform .5s var(--sheet); touch-action: none; }
 .sheet.drag { transition: none; }
 .sheet-wrap.on .sheet { transform: none; }
 .sheet-grab { display: flex; justify-content: center; padding-bottom: 16px; }

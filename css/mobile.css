@@ -13,7 +13,7 @@ html.mobile #screen { border-radius: 0; clip-path: none; }
 
 /* первый экран: установка и разрешения */
 #gate {
-  position: fixed; inset: 0; z-index: 1000; overflow: hidden; background: #F4F0E6; color: #282828;
+  position: fixed; inset: 0 0 var(--lost, 0px); z-index: 1000; overflow: hidden; background: #F4F0E6; color: #282828;
   font-family: "Ferro Grotesk", system-ui, sans-serif; transition: opacity .45s ease;
 }
 #gate .g-scroll {
@@ -82,7 +82,7 @@ html.mobile .walk[data-layout="far"] .w-gal { top: 528px; height: 208px; }
 html.mobile, html.mobile #phone-pos, html.mobile #phone, html.mobile #screen, html.mobile #splash { background: #F4F0E6; }
 html.mobile.wide { background: #2A2825; }
 html.mobile.wide #phone-pos { background: none; }
-html.mobile:not(.wide):not(.under) .c-map::after, html.mobile:not(.wide):not(.under) .mapfull::after {
+html.mobile:not(.wide) .c-map::after, html.mobile:not(.wide) .mapfull::after {
   content: ""; position: absolute; left: 0; right: 0; top: var(--crop, 54px); height: 56px; pointer-events: none;
   background: linear-gradient(#F4F0E6, #F4F0E6B3 35%, #F4F0E600);
 }

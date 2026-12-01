@@ -95,8 +95,12 @@
 .walk:not([data-layout="walk"]) .w-here { display: none; }
 
 /* ---------------------------------------------------------------- шторка «Пропустить рассказ?» */
-.sh-skip { padding-bottom: 34px; }
-.sh-skip .sh-head { display: flex; flex-direction: column; gap: 8px; padding: 0 4px 22px; }
-.sh-skip h2 { text-wrap: balance; }
-.sh-skip .sh-sub { font: 400 16px/22px "Ferro Grotesk"; color: var(--ink); }
-.sh-skip .sh-btns { display: flex; flex-direction: column; gap: 8px; }
+.sh-skip { padding: 10px 24px 34px; }
+.sh-skip .sheet-grab { padding-bottom: 20px; }
+.sh-skip .sh-head { display: flex; flex-direction: column; gap: 8px; padding: 0 0 20px; }
+.sh-skip h2 { font: 500 20px/26px "Ferro Grotesk"; letter-spacing: 0; text-transform: none; text-wrap: balance; }
+.sh-skip .sh-sub { font: 400 17px/24px "Ferro Grotesk"; color: var(--ink); }
+.sh-skip .sh-btns { display: flex; flex-direction: column; gap: 10px; }
+.sh-skip .sh-btns button { height: 56px; border-radius: 28px; }
+.sh-btns .b-line { gap: 8px; box-shadow: inset 0 0 0 1px #282828; }
+.sh-btns .b-line svg { width: 20px; height: 20px; }

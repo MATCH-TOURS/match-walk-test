@@ -128,13 +128,16 @@
 
   // шторка «Пропустить рассказ?» — → во время рассказа
   const skipNode = el(`<div class="sheet sh-skip">${App.GRAB}<div class="sh-head"><h2></h2><div class="sh-sub"></div></div>
-    <div class="sh-btns"><button class="b-soft tap soft" data-a="stay">Дослушать</button><button class="b-main tap soft" data-a="go"><span>Пропустить и идти дальше</span>${arrowR('#FFFCF5')}</button></div></div>`);
+    <div class="sh-btns"><button class="b-main tap soft" data-a="stay">Дослушать</button><button class="b-line tap soft" data-a="go"><span>Пропустить и идти дальше</span>${arrowR('#282828')}</button></div></div>`);
+  // «про кого» — винительный падеж имён точек
+  const ABOUT = { 1: 'Дрейфуса', 2: 'Герцля', 3: 'Ахузат Байт', 4: 'дом Акивы Вайса', 5: 'дом Ахад ха\u2011Ама', 6: 'киоск', 7: 'Иру Ян', 8: 'Большую синагогу',
+    9: 'школу Ахад ха\u2011Ама', 10: 'башню', 11: 'Шенкин', 12: 'зоопарк', 13: 'рынок Кармель', 14: 'дом Люблински', 15: 'безымянные переулки', 16: 'Бялика' };
   let wasPlaying = false;
   const Skip = App.Sheet('skip', skipNode, {
     onOpen() {
       const st = F().state, p = P(st.n);
       wasPlaying = A.playing;
-      skipNode.querySelector('h2').textContent = `Пропустить рассказ «${p.audioTitle}»?`;
+      skipNode.querySelector('h2').textContent = `Пропустить рассказ про ${ABOUT[st.n]}?`;
       skipNode.querySelector('.sh-sub').textContent = `Вы прослушали ${App.fmt(A.elapsed())} из ${App.fmt(A.total())}. Вернуться к нему можно во «Всех записях».`;
     },
     onClose(why) { if (why !== 'go' && wasPlaying && !A.playing) A.play(); }

@@ -145,7 +145,7 @@
   const PLAY = `<svg class="i-play" width="14" height="16" viewBox="0 0 16 18"><path d="M2 1l13 8-13 8z" fill="#282828"/></svg>`;
   const node = el(`<div class="cat">
     <div class="c-map"><div class="c-pan"><img class="c-img" src="${style.src}" alt="">${routeSvg}
-      <div class="c-you" style="left:${YOU.x}px;top:${YOU.y}px"><i></i></div>
+      <div class="c-you" style="left:${YOU.x}px;top:${YOU.y}px"><svg width="56" height="56" viewBox="0 0 56 56"><g transform="rotate(35 28 28)"><path d="M28 3.5L35.2 16L20.8 16Z" fill="#282828" stroke="#282828" stroke-width="1.2" stroke-linejoin="round"/></g><circle cx="28" cy="28" r="14.5" fill="#FFFCF5"/><circle cx="28" cy="28" r="8.5" fill="#F2CF4A"/></svg></div>
       ${FLAGS.map((f, i) => `<div class="c-flag k-${f.k}" style="left:${f.p.x}px;top:${f.p.y}px">${FLAG[f.k]}</div>`).join('')}
       ${WALKS.map((w, i) => `<div class="c-pin" data-i="${i}" style="left:${w.p.x}px;top:${w.p.y}px">${pinSvg(28, 36, true, w.real)}<b>${w.label || w.id}</b></div>`).join('')}
       ${POIS.map((o, i) => o.kind === 'head'

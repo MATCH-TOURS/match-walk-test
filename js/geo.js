@@ -94,11 +94,11 @@
     const rem = along ? TO.len - pp.s : d;
     mm.set({ ...(far ? W.box.far : W.box.walk), x: cx, y: cy, r: far ? clamp(d * 1.15, 150, 650) : clamp(d * 0.5 + 34, 40, 180), route, later: null, points: [],
              target: { x: 0, y: 0, label: '1' }, zone: !far && d < 70, inZone: false, ripple: !far && d < 70 });
-    W.title(far ? 'Ждём вас на старте' : 'Вы почти на месте', `${F.km(rem)} · ${F.mins(rem)}`);
+    W.title(far ? 'Ждём вас на старте' : 'Вы почти рядом', `${F.km(rem)} · ${F.mins(rem)}`);
     if (!far) {
       const to = M.bearing(fix.x, fix.y, 0, 0), rel = heading == null ? 0 : M.norm180(to - heading), a = Math.abs(rel);
       const icon = a < 35 ? 'ahead' : a > 145 ? 'uturn' : rel > 0 ? 'right' : 'left';
-      W.tile.turn({ icon, big: F.km(d), sub: { ahead: 'прямо', uturn: 'обернитесь', right: 'направо', left: 'налево' }[icon] });
+      W.tile.turn({ icon, big: F.km(rem), sub: { ahead: 'прямо', uturn: 'обернитесь', right: 'направо', left: 'налево' }[icon] });
     }
   }
   App.on('flow:state', () => setTimeout(() => update(true), 0));
@@ -205,7 +205,7 @@
     if (!DEBUG) return;
     if (!dbgEl) { dbgEl = el('<div id="geo-dbg"></div>'); document.body.append(dbgEl); dbgEl.addEventListener('click', simStep); }
     const st = F.state, d = fix ? Math.round(Math.hypot(fix.x, fix.y)) : '–';
-    dbgEl.textContent = `${fix ? fix.lat.toFixed(5) + ', ' + fix.lon.toFixed(5) + ' ±' + Math.round(fix.acc) + ' м' : 'нет GPS'} · до 1: ${d} м · курс ${heading == null ? '–' : Math.round(heading)}° · ${st ? st.kind + (st.n || '') : '–'}${off && (off[0] || off[1]) ? ' · сдвиг' : ''}${err ? ' · ' + err : ''}`;
+    dbgEl.textContent = `${fix ? fix.lat.toFixed(5) + ', ' + fix.lon.toFixed(5) + ' ±' + Math.round(fix.acc) + ' м' : 'нет GPS'} · до 1: ${d} м · курс ${heading == null ? '–' : Math.round(heading)}° · ${st ? st.kind + (st.n || '') : '–'}${off && (off[0] || off[1]) ? ' · сдвиг' : ''} · окно ${innerWidth}×${innerHeight}/${window.visualViewport ? Math.round(visualViewport.height) : '–'} экран ${screen.width}×${screen.height} отступ ${App.inset()} ${App.standalone() ? 'дом' : 'браузер'} считаем ${Math.round(App.vh())}${err ? ' · ' + err : ''}`;
   }
   if (DEBUG) setInterval(dbg, 1000);
   /* Проверка на компьютере: нажатие на строку ?debug — «прошли» ещё часть пути к старту.

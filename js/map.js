@@ -1,13 +1,11 @@
 /* Живой кружок-карта. Тот же стиль S1, что на статичных кружках в Paper (tools/minimap/arrows/style-drop.json):
-   капля смотрит вперёд, карта крутится под ней, N и море ездят по ободку, жёлтая дуга показывает на точку,
+   метка смотрит вперёд, карта крутится под ней, N и море ездят по ободку, путь синий со свечением (26.11),
    точка за краем садится на ободок, зона — жёлтая заливка без обводки, пунктира нет.
    «Земля» — два слоя из protomap.py (север вверху, метры от точки 1); всё остальное рисуется здесь. */
 (() => {
   const MD = window.MAPDATA, C = MD.colors;
   const { el, clamp, lerp } = App;
   const NS = 'http://www.w3.org/2000/svg';
-  const DROP_D = 'M131.37,22.87c-62.85,0-113.64,46.02-113.64,108.87,0,44.05,16.56,73.24,51.07,115.61l62.57,68.75,62.29-68.75c34.51-42.65,51.35-71.55,51.35-115.61,0-62.85-51.07-108.87-113.64-108.87Z';
-  const DROP_T = 'rotate(180) scale(0.19) translate(-131.37 -148)';
   const rad = d => d * Math.PI / 180;
   const norm180 = a => ((a + 180) % 360 + 360) % 360 - 180;
   const bearing = (ax, ay, bx, by) => (Math.atan2(bx - ax, by - ay) * 180 / Math.PI + 360) % 360;   // 0 = север, по часовой
@@ -50,24 +48,22 @@
           <div class="mm-layer far"><img src="${MD.layers.far.src}" width="${MD.layers.far.w}" height="${MD.layers.far.h}" alt=""></div>
           <div class="mm-layer near"><img src="${MD.layers.near.src}" width="${MD.layers.near.w}" height="${MD.layers.near.h}" alt=""></div>
           <svg class="mm-vec" width="1" height="1"><circle class="mm-zone" r="20"></circle><g class="mm-ripples"></g>
-            <path class="mm-later"></path><path class="mm-route-c"></path><path class="mm-route"></path></svg>
+            <path class="mm-later"></path><g class="mm-route-c">${'<path></path>'.repeat(5)}</g><path class="mm-route"></path></svg>
           <div class="mm-labels"></div>
           <div class="mm-badges"></div>
         </div>
-        <div class="mm-aim"></div>
         <div class="mm-glow"></div>
       </div>
-      <svg class="mm-ring"><circle class="mm-ring-c"></circle><g class="mm-ticks"></g><path class="mm-arc"></path></svg>
+      <svg class="mm-ring"><circle class="mm-ring-c"></circle><g class="mm-ticks"></g></svg>
       <div class="mm-disc mm-n">N</div>
       <div class="mm-disc mm-sea"><svg width="14" height="10" viewBox="0 0 14 10"><path d="M1 3c1.5-1.6 3-1.6 4.5 0s3 1.6 4.5 0 2-1.2 3-.4M1 7.4c1.5-1.6 3-1.6 4.5 0s3 1.6 4.5 0 2-1.2 3-.4" fill="none" stroke="${C.sea_icon}" stroke-width="1.5" stroke-linecap="round"/></svg></div>
       <div class="mm-disc mm-tgt"></div>
-      <div class="mm-drop"><svg width="80" height="80" viewBox="-40 -40 80 80"><g class="mm-drop-g"><g transform="scale(0.83 0.92)">
-        <path d="${DROP_D}" transform="${DROP_T}" fill="${C.outline}" stroke="${C.outline}" stroke-width="26" stroke-linejoin="round"/>
-        <path d="${DROP_D}" transform="${DROP_T}" fill="${C.you}"/></g></g></svg></div>`;
+      <div class="mm-drop"><svg width="80" height="80" viewBox="-40 -40 80 80"><g class="mm-drop-g"><g>
+        <path d="M0 -33.8L9.9 -16.5L-9.9 -16.5Z" fill="#282828" stroke="#282828" stroke-width="1.6" stroke-linejoin="round"/><circle r="20" fill="#FFFCF5"/><circle r="11.7" fill="#F2CF4A"/></g></g></svg></div>`;
     const q = s => host.querySelector(s);
-    const world = q('.mm-world'), clip = q('.mm-clip'), ring = q('.mm-ring'), ringC = q('.mm-ring-c'), ticks = q('.mm-ticks'), arc = q('.mm-arc');
-    const dN = q('.mm-n'), dSea = q('.mm-sea'), dTgt = q('.mm-tgt'), drop = q('.mm-drop-g'), glow = q('.mm-glow'), aim = q('.mm-aim');
-    const zone = q('.mm-zone'), ripples = q('.mm-ripples'), pRoute = q('.mm-route'), pRouteC = q('.mm-route-c'), pLater = q('.mm-later');
+    const world = q('.mm-world'), clip = q('.mm-clip'), ring = q('.mm-ring'), ringC = q('.mm-ring-c'), ticks = q('.mm-ticks');
+    const dN = q('.mm-n'), dSea = q('.mm-sea'), dTgt = q('.mm-tgt'), drop = q('.mm-drop-g'), glow = q('.mm-glow');
+    const zone = q('.mm-zone'), ripples = q('.mm-ripples'), pRoute = q('.mm-route'), pRouteC = q('.mm-route-c'), glows = [...pRouteC.children], pLater = q('.mm-later');
     const labelsEl = q('.mm-labels'), badgesEl = q('.mm-badges'), nearLayer = q('.mm-layer.near');
     /* Стиль карты (19.11): у стилей с walk есть свои слои кружка — та же рисовка, что в каталоге.
        Остальные стили кружок пока показывает обычным. */
@@ -130,20 +126,12 @@
 
       // точка: в поле зрения — метка на карте, за краем — на ободке; дуга всегда в её сторону
       const T = S.target;
-      let showRim = false, showArc = false;
+      let showRim = false;
       if (T && !S.inZone) {
         const d = Math.hypot(T.x - S.x, T.y - S.y), b = bearing(S.x, S.y, T.x, T.y) - S.h;
-        showArc = d > 1;
         showRim = d * ppm > rr - discR * 1.2 - 2;
-        if (showArc) {
-          const a0 = rad(b - 15), a1 = rad(b + 15);
-          arc.setAttribute('d', `M${R + rr * Math.sin(a0)} ${R - rr * Math.cos(a0)}A${rr} ${rr} 0 0 1 ${R + rr * Math.sin(a1)} ${R - rr * Math.cos(a1)}`);
-          arc.style.strokeWidth = ringW;
-          aim.style.transform = `translate(${R + rr * Math.sin(rad(b)) - 60}px, ${R - rr * Math.cos(rad(b)) - 60}px)`;
-        }
         if (showRim) { onRim(b, dTgt, discR * 1.2); dTgt.textContent = T.label; dTgt.style.fontSize = lerp(12.6, 14.5, big) + 'px'; }
       }
-      arc.style.opacity = showArc ? 1 : 0; aim.style.opacity = showArc ? .55 : 0;
       dTgt.style.opacity = showRim ? 1 : 0;
 
       // метки на карте: держат размер и стоят ровно, как бы карта ни крутилась
@@ -165,11 +153,11 @@
         const a = S.route.r.at(S.route.s), pts = S.route.r.pts;
         let d = `M${S.x} ${-S.y}`;
         for (let i = a.i; i < pts.length; i++) d += `L${pts[i][0]} ${-pts[i][1]}`;
-        pRoute.setAttribute('d', d); pRouteC.setAttribute('d', d);
+        pRoute.setAttribute('d', d); glows.forEach(g => g.setAttribute('d', d));
         // толщина в метрах карты: слой уменьшен в ppm раз, поэтому делим, чтобы на экране вышли те же пиксели
-        const w = lerp(4.5, 6, big);
-        pRoute.style.strokeWidth = w / ppm; pRouteC.style.strokeWidth = (w + lerp(3, 4, big)) / ppm;
-        pRoute.style.opacity = pRouteC.style.opacity = 1;
+        const w = lerp(6.08, 8.1, big);   // 26.11 Paper: #3B6CF0 и размытое свечение; вместо фильтра — пять бледных линий (Safari фильтр внутри SVG не размывает)
+        pRoute.style.strokeWidth = w / ppm; glows.forEach((g, i) => { g.style.strokeWidth = (6.5 + i * 3) * lerp(1, 1.33, big) / ppm; });
+        pRoute.style.opacity = 1; pRouteC.style.opacity = 1;
       } else pRoute.style.opacity = pRouteC.style.opacity = 0;
       if (S.later) {
         pLater.setAttribute('d', 'M' + S.later.pts.map(p => `${p[0]} ${-p[1]}`).join('L'));

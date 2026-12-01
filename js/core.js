@@ -17,7 +17,22 @@
   const phonePos = $('#phone-pos'), phone = $('#phone');
 
   // ---- телефон почти на всю высоту окна
-  App.fitScale = () => window.MOBILE ? Math.min(innerWidth / 390, innerHeight / 790) : Math.min(innerHeight * 0.94 / 870, innerWidth * 0.9 / 416);
+  /* 01.12: сколько высоты у страницы на самом деле. С экрана «Домой» iOS иногда сообщает высоту всего экрана,
+     а страницу ставит под часами: низ (панель, «Карта / Список») уезжал за край. Тогда вычитаем полосу часов.
+     Обе высоты берём меньшие: innerHeight и visualViewport. */
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';
+  document.body.append(probe);
+  App.inset = () => probe.offsetHeight;
+  App.standalone = () => !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches);
+  App.lost = () => {
+    if (!window.MOBILE || !App.standalone() || innerWidth > 600 || innerWidth > innerHeight) return 0;
+    const full = Math.max(screen.width, screen.height);
+    if (innerHeight < full - 18) return 0;              // высота уже без полосы часов (у старых айфонов полоса 20)
+    return App.inset() || (full >= 852 && full !== 926 && full !== 896 ? 59 : full >= 812 ? 47 : 20);
+  };
+  App.vh = () => Math.min(innerHeight - App.lost(), window.visualViewport && visualViewport.scale === 1 && visualViewport.height > 500 ? visualViewport.height : Infinity);
+  App.fitScale = () => window.MOBILE ? Math.min(innerWidth / 390, App.vh() / 790) : Math.min(innerHeight * 0.94 / 870, innerWidth * 0.9 / 416);
   App.placePhone = (x, y, s) => {
     App.phone = { x, y, s }; App.scale = s;
     phonePos.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${s.toFixed(4)})`;
@@ -28,11 +43,11 @@
     const wide = innerWidth > 600, R = document.documentElement;
     R.classList.toggle('wide', wide);
     if (!wide) {
-      // 01.12: если iOS пускает страницу под часы, экран 844 встаёт целиком; чуть увеличиваем, чтобы сверху не оставалась щель
-      const k0 = innerHeight / 844, k = k0 > s && k0 < s * 1.03 ? k0 : s, y = innerHeight - 844 * k;
-      R.style.setProperty('--crop', (Math.max(0, -y) / k).toFixed(1) + 'px');
-      R.classList.toggle('under', y > -8);                // под часами — сама карта или шторка, полоса не нужна
-      return App.placePhone((innerWidth - 390 * k) / 2, y, k);
+      // экран прижат к низу видимой части, верхние ~50 px макета (нарисованная строка часов) срезаны
+      const y = App.vh() - 844 * s;
+      R.style.setProperty('--crop', (Math.max(0, -y) / s).toFixed(1) + 'px');
+      R.style.setProperty('--lost', App.lost() + 'px');
+      return App.placePhone((innerWidth - 390 * s) / 2, y, s);
     }
     const k = innerHeight * 0.94 / 844, x = (innerWidth - 390 * k) / 2, y = (innerHeight - 844 * k) / 2;
     [['x', x], ['y', y], ['w', 390 * k], ['h', 844 * k]].forEach(([n, v]) => R.style.setProperty('--app-' + n, v + 'px'));
@@ -40,7 +55,14 @@
   } App.placePhone(innerWidth / 2 - 195 * s, innerHeight / 2 - 422 * s, s); };
   let resizeHook = null;
   App.onResize = fn => { resizeHook = fn; };
-  addEventListener('resize', () => { if (resizeHook) resizeHook(); else App.centerPhone(); });
+  const refit = () => { if (resizeHook) resizeHook(); else App.centerPhone(); };
+  addEventListener('resize', refit);
+  // iOS досчитывает высоту не сразу: после запуска с «Домой» и возврата из фона меряем ещё раз
+  if (window.MOBILE) {
+    addEventListener('pageshow', () => [60, 400, 1200].forEach(t => setTimeout(refit, t)));
+    addEventListener('orientationchange', () => setTimeout(refit, 300));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(refit, 200); });
+  }
 
   // точка страницы -> точка экрана телефона (390 × 844)
   App.toScreen = (cx, cy) => ({ x: (cx - App.phone.x) / App.scale, y: (cy - App.phone.y) / App.scale });
@@ -194,7 +216,7 @@
   A.play = () => {
     if (!A.parts.length) return;
     A.playing = true;
-    if (!A.sim) { const p = A.el.play(); if (p && p.catch) p.catch(() => { A.sim = true; }); }
+    if (!A.sim) { const p = A.el.play(); if (p && p.catch) p.catch(e => { if (!e || e.name !== 'AbortError') A.sim = true; }); }   // AbortError — просто переключили запись, это не ошибка файла
     App.emit('audio:state', true);
   };
   A.pause = () => { A.playing = false; try { A.el.pause(); } catch (_) {} App.emit('audio:state', false); };

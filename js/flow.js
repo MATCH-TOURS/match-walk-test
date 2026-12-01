@@ -176,16 +176,17 @@
     }
     return k;
   };
-  const storySub = n => (n === 1 && A.idx === 0 ? `Приветствие · рассказывает ${D.walk.guide}`
-    : n === 15 && A.idx === 1 ? 'Часть 2 из 2 · вернитесь к Кинг Джордж'
-    : A.parts.length > 1 ? `Часть ${A.idx + 1} из ${A.parts.length} · рассказывает ${D.walk.guide}` : `Рассказывает ${D.walk.guide}`);
+  const storySub = n => `Точка ${n} из ${LAST}` + (n === 15 && A.idx === 1 ? ' · вернитесь к Кинг Джордж'
+    : A.parts.length > 1 ? ` · часть ${A.idx + 1} из ${A.parts.length}` : '');
+  // «25 м пешком» / «360 м · 5 минут», как на досках
+  const stepSub = (n, m) => `Точка ${n} из ${LAST} · ` + (m < 100 ? `${km(m)} пешком` : `${km(m)} · ${mins(m).replace(' пешком', '')}`);
 
   // ---- состояния
   let cur = null;
   const name = st => st.kind + (st.n || '');
   /* Войти в состояние. how: 'jump' — сразу, 'step' — с переходом от предыдущего шага сценария. */
   async function go(st, how = 'jump') {
-    const prev = cur; cur = st;
+    const prev = cur, wasBusy = busy; cur = st;
     stopAnim(); walkToken++; Flow.locked = false;
     if (window.Catalog && window.Catalog.isOpen) window.Catalog.hide();
     const n = st.n, p = n ? P(n) : null, stepped = how === 'step' || how === 'listen';
@@ -200,17 +201,17 @@
     if (st.kind === 'far') {
       W.layout('far'); W.hdr('go'); tile.clear();
       G.set('yard', { mode: 'wide' });
-      W.title(window.MOBILE ? 'Ждём вас на старте' : 'Андрей, ждём вас на старте', `${km(toStart.len)} · ${mins(toStart.len)}`);
+      W.title(window.MOBILE ? 'Ждём вас на старте' : 'Андрей, ждём вас на точке старта', `${km(toStart.len)} · ${mins(toStart.len)}`);
       settle(st, prev);
     }
     else if (st.kind === 'near') {
       W.layout('walk'); W.hdr('go');
       G.set('yard', { mode: 'peek' });
-      W.title('Вы почти на месте', `${km(630)} · ${mins(630)}`);
+      W.title('Вы почти рядом', `${km(630)} · ${mins(630)}`);
       turnTile(toStart, NEAR_S, 630);
       if (stepped && prev && prev.kind === 'far') {
         await walkAlong(toStart, 0, NEAR_S, 3.6, { r0: 420, r1: 180, box: W.box.walk, onFrame: (rem, s) => {
-          W.title(rem > 700 ? 'Андрей, ждём вас на старте' : 'Вы почти на месте', `${km(rem)} · ${mins(rem)}`);
+          W.title(rem > 700 ? (window.MOBILE ? 'Ждём вас на старте' : 'Андрей, ждём вас на точке старта') : 'Вы почти рядом', `${km(rem)} · ${mins(rem)}`);
           turnTile(toStart, s, rem);
         } });
       } else settle(st, prev);
@@ -220,14 +221,14 @@
       if (n === 1) G.set('yard', { mode: 'peek', chip: 'Перед вами' });
       else G.set(galKey('where', n), { chip: 'Перед вами', sub: n === 3 ? 'Смотрите на него, пока слушаете' : null });
       const landed = () => {
-        W.title('Вы на месте', n === 1 ? 'Можно начинать' : `Точка ${n} · ${p.name}`);
+        W.title('Вы на месте', n === 1 ? 'Можем начинать прогулку' : `Точка ${n} из ${LAST} · ${p.name}`);
         if (n === 1) tile.start(); else tile.listen(p);
       };
       if (stepped && prev && prev.kind === 'near' && n === 1) {
         // от 630 метров до двора: чем ближе точка, тем крупнее карта; у края зоны от «1» идут круги
         mm.set({ zone: true });
         const ok = await walkAlong(toStart, NEAR_S, toStart.len - 16, 4.2, { rOf: rem => clamp(rem * 0.5 + 34, 40, 180), onFrame: (rem, s) => {
-          W.title('Вы почти на месте', `${km(rem)} · ${mins(rem)}`);
+          W.title('Вы почти рядом', `${km(rem)} · ${mins(rem)}`);
           turnTile(toStart, s, rem);
           if (rem < 70 && !mm.state.ripple) mm.set({ ripple: true });
         } });
@@ -244,7 +245,7 @@
         mm.set({ zone: true });
         const r0 = mm.state.r;
         const ok = await walkAlong(r, s0, Math.max(s0, r.len - 3), clamp(r.len / 14, 1.6, 4.5), { rOf: (rem, e) => lerp(r0, 40, e), onFrame: (rem, s) => {
-          W.title(p.name, `Точка ${n} · ${km(Math.max(rem, 5))} пешком`);
+          W.title(p.name, stepSub(n, Math.max(rem, 5)));
           if (n !== 2) turnTile(r, s, rem); else tile.turn({ icon: 'ahead', big: km(rem), sub: 'прямо' });
         } });
         if (!ok) return;
@@ -262,6 +263,7 @@
       W.title(p.name, storySub(n));
       tile.player(p, D.galleries[gk][0].src, `Точка ${n}`);
       if (!stepped || !prev || prev.kind !== 'site') settle(st, prev);
+      else if (wasBusy) mapTween(key(st), 0.6);          // 01.12: нажали, пока карта ещё ехала, — доводим её до точки, а не бросаем на полпути
       // 19.11 Андрей: «аудио я сам запускал, а не автоматически при переходе» — играет только после «Продолжить»
       // нажали «Слушать рассказ» / «Продолжить» — играет; шаг ведущего (→) только открывает рассказ
       if (how === 'resume' || how === 'listen' || ahead) A.play();
@@ -279,7 +281,7 @@
       W.layout('walk'); W.hdr('walk'); W.pill(n);
       G.set('road' + n, {});
       if (how !== 'resume') A.load(D.roads[n].key, st.part || 0, st.t || 0);
-      W.title(p.name, `Точка ${n} из ${LAST} · ${km(p.step)} · история в дорогу`);
+      W.title(p.name, stepSub(n, p.step));
       tile.player({ audioTitle: D.roads[n].title || 'В дорогу' }, D.galleries['road' + n][0].src, 'История в дорогу');
       if (stepped && prev && prev.kind === 'done' && prev.n === n - 1) mapTween(key(st), 1.1); else settle(st, prev);
       if (how === 'resume' || how === 'listen') A.play();
@@ -294,7 +296,7 @@
       G.set(galKey('where', n), {});
       const r = leg(n);
       const song = songBefore(n);
-      W.title(p.name, `Точка ${n} из ${LAST} · ${km(p.step)}${song ? ' · песня в дорогу' : ''}`);
+      W.title(p.name, stepSub(n, p.step));
       if (song) {
         if (A.key !== 'song' + (n - 1)) A.load('song' + (n - 1));
         tile.player({ audioTitle: song.title }, song.cover, 'Песня в дорогу');
@@ -420,7 +422,7 @@
     cancel() { stopAnim(); walkToken++; Flow.locked = false; cur = null; },   // из каталога прогулка начинается заново, без пробежки по карте
     // из списка точек: «вести» и «слушать здесь»
     leadTo: n => go({ kind: 'to', n }, 'step'),
-    listen: n => go({ kind: 'story', n }, 'step'),
+    listen: n => go({ kind: 'story', n }, 'listen'),                     // «Слушать» — звук включается сразу
     resume: (n, part, t, kind = 'story') => go({ kind, n, part, t }, 'listen'),
     outro() { document.body.classList.add('intro'); document.body.classList.remove('live'); $('#phone-pos').style.cssText += ';transition:opacity .6s ease;opacity:0'; setTimeout(() => location.assign(location.pathname), 800); }
   };

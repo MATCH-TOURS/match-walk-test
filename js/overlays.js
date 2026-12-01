@@ -226,7 +226,7 @@
   App.on('ui:routes', () => Routes.open());
 
   // «Пауза в прогулке»: ничего не теряется, поэтому без красного
-  const pauseNode = el(`<div class="sheet sh-pause">${GRAB}<div class="sh-head"><h2>Пауза</h2><div class="sh-sub"></div></div>
+  const pauseNode = el(`<div class="sheet sh-pause">${GRAB}<div class="sh-head"><h2>Пауза в прогулке</h2><div class="sh-sub"></div></div>
     <div class="sh-btns"><button class="b-main tap soft" data-a="go">${ICON.play14('#FFFCF5')}<span>Продолжить</span></button>
     <button class="b-soft tap soft" data-a="exit">Выйти и продолжить позже</button><button class="tap soft" data-a="end">Завершить прогулку</button></div></div>`);
   let wasPlaying = false;
@@ -234,7 +234,7 @@
     onOpen() {
       const st = window.Flow.state;
       wasPlaying = A.playing; A.pause();
-      pauseNode.querySelector('.sh-sub').textContent = `Точка ${st.n} из ${D.walk.count}${st.kind === 'story' || st.kind === 'road' ? ' · ' + App.fmt(A.elapsed()) : ''} · место сохранено`;
+      pauseNode.querySelector('.sh-sub').textContent = `Точка ${st.n} из ${D.walk.count}${st.kind === 'story' || st.kind === 'road' ? ' · ' + App.fmt(A.elapsed()) : ''} · всё сохранено`;
     },
     onClose(why) { if (why === 'dismiss' && wasPlaying) A.play(); }
   });
@@ -329,7 +329,9 @@
     function open() {
       if (node.classList.contains('on')) return;
       const st = window.Flow.state;
-      if (!now() && !road() && st && st.n) A.load(D.point(here() || st.n).audio);
+      // 01.12: на «идём к точке» и «на месте» в плеере та же запись, что в мини-плеере (раньше открывалась прошлая точка)
+      if (st && (st.kind === 'to' || st.kind === 'site') && !A.playing && A.key !== D.point(st.n).audio) A.load(D.point(st.n).audio);
+      else if (!now() && !road() && st && st.n) A.load(D.point(here() || st.n).audio);
       sel = 0; setUp(false); rows.scrollTop = 0;
       node.classList.add('on'); refresh();
       W.el.classList.add('back'); mark('player', true, esc);
@@ -353,10 +355,20 @@
     q('.pl-f15').addEventListener('click', () => jump(15));
     q('.pl-play').addEventListener('click', () => {
       const st = window.Flow.state;
-      // если рассказ уже доигран или ещё не начат — включаем рассказ этой точки как шаг сценария
-      if (!A.playing && st && st.kind !== 'story' && st.kind !== 'road' && now()) return window.Flow.listen(now());
+      if (!A.playing && st && st.kind !== 'story' && st.kind !== 'road' && now()) return playPoint(now());
       A.toggle();
     });
+    /* «Слушать» у точки (01.12). Точка, к которой идём, — слушаем заранее, экран не меняется.
+       Рассказ, который уже открыт, — продолжаем с того же места. Остальное — шаг сценария, и звук сразу включается. */
+    function playPoint(n) {
+      const st = window.Flow.state, p = D.point(n);
+      if (st && st.kind === 'to' && st.n === n) {
+        if (A.key !== p.audio || A.elapsed() >= A.total() - 1) A.load(p.audio);
+        App.ahead = n; A.play(); return;
+      }
+      if (st && st.kind === 'story' && st.n === n && A.key === p.audio) { if (!A.playing) A.play(); return; }
+      window.Flow.listen(n);
+    }
     // перемотка: тянуть по полоске, части — отдельные отрезки
     const seekAt = e => {
       const r = bar.getBoundingClientRect(), total = A.total(), gaps = 3 * (A.parts.length - 1);
@@ -400,7 +412,7 @@
       const r = e.target.closest('.pl-item'); if (!r) return;
       const n = +r.dataset.n;
       if (e.target.closest('.a-lead')) { close(); return window.Flow.leadTo(n); }
-      if (e.target.closest('.a-play')) { sel = 0; return window.Flow.listen(n); }
+      if (e.target.closest('.a-play')) { sel = 0; playPoint(n); return refresh(); }
       if (e.target.closest('.pl-acts')) return;
       sel = sel === n ? 0 : n; App.tick(); refresh();
       // свой скролл: scrollIntoView сдвигал и весь плеер под Dynamic Island. Ждём, пока строка раскроется

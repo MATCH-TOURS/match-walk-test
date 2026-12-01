@@ -42,8 +42,9 @@
 .c-pin.drop svg { animation: pin-drop .6s var(--spring) backwards; }
 .c-pin.drop b { animation: face-in .4s var(--spring) backwards; animation-delay: inherit; }
 @keyframes pin-drop { from { transform: translateY(-40px) scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
-.c-you { position: absolute; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; background: #F2CF4A59; display: flex; align-items: center; justify-content: center; }
-.c-you i { width: 16px; height: 16px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--ink-strong); }
+/* 26.11 Paper «Вы здесь · метка с направлением»: белый диск, жёлтая точка, тёмная стрелка */
+.c-you { position: absolute; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; pointer-events: none; }
+.c-you svg { position: absolute; left: -10px; top: -10px; display: block; max-width: none; filter: drop-shadow(0 2px 5px #1C1B1959); }
 .c-you::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #F2CF4A; opacity: 0; }
 .c-you.ping::before { animation: ripple 1.2s ease-out 2; }
 
@@ -106,7 +107,7 @@
 
 /* ---- шторка прогулки «Журнал» (19.11): пик → раскрыта → прокрутили (компактная шапка) */
 .c-dim { position: absolute; inset: 0; background: #1C1B19; opacity: 0; pointer-events: none; transition: opacity .5s ease; z-index: 4; }
-.cs { position: absolute; left: 0; top: 0; width: 390px; height: 844px; border-radius: 4px 4px 0 0; background: var(--j-bg); box-shadow: var(--j-ring); transform: translateY(860px); transition: transform .55s var(--sheet); z-index: 5; overflow: hidden; touch-action: none; }
+.cs { position: absolute; left: 0; top: 0; width: 390px; height: 844px; background: var(--j-bg); transform: translateY(860px); transition: transform .55s var(--sheet); z-index: 5; overflow: hidden; touch-action: none; }
 .cs.drag { transition: none; }
 .cs-grab { position: absolute; left: 177px; top: 8px; width: 36px; height: 5px; border-radius: 3px; background: #2828283D; z-index: 3; }
 .cs-x { display: none; }
