@@ -31,7 +31,7 @@
 .g-card.pressed { transform: scale(.985); }
 .g-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: object-position .7s var(--move); pointer-events: none; }
 .g-grad { position: absolute; left: 0; right: 0; bottom: 0; height: 130px; background: linear-gradient(0deg, #1C1B19CC 0%, #1C1B1900 100%); pointer-events: none; }
-.g-chip, .g-count { position: absolute; top: 14px; padding: 3px 7px; border-radius: 2px; background: var(--j-bg); box-shadow: var(--j-ring); font: 500 11px/14px "Ferro Grotesk"; letter-spacing: .06em; text-transform: uppercase; color: var(--j-ink); transition: opacity .3s ease; }
+.g-chip, .g-count { position: absolute; top: 14px; padding: 3px 7px; border-radius: 2px; background: var(--j-bg); box-shadow: var(--j-ring); font: 500 13px/16px "Ferro Grotesk"; letter-spacing: .06em; text-transform: uppercase; color: var(--j-ink); transition: opacity .3s ease; }
 .g-chip { left: 14px; }
 .g-count { right: 14px; }
 .g-cap { position: absolute; left: 16px; right: 16px; bottom: 14px; display: flex; flex-direction: column; gap: 2px; pointer-events: none; }

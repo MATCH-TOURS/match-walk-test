@@ -21,7 +21,7 @@
       <div class="fin-head"><div class="j-rule"><span>Match · аудиопрогулка</span><span>Финал</span><button class="fin-x tap" aria-label="Закрыть">${X}</button></div>
         <h1>${D.walk.title}</h1>
         <div class="jf-meta"><span>Рассказывала ${D.walk.guide}</span><span>Пройдено ${D.walk.count} из ${D.walk.count}</span></div></div>
-      <div class="jf-route fin-route"><img src="assets/map/route-card.svg" alt=""></div>
+      <div class="jf-route fin-route"><img src="assets/map/route-card-flags.svg" alt=""></div>
       <div class="jf-nums jf-nums-row fin-nums"><div><b>${D.walk.count}</b><span>точек</span></div><div><b>${D.walk.km} км</b><span>пешком</span></div><div><b>${MIN} мин</b><span>рассказов</span></div></div>
       <div class="jf-sec">${rule('Что ещё посмотреть', D.more.length)}
         <p class="fin-p">Пять мест, куда ещё можно сходить, если вас заинтересовала тема прогулки.</p>

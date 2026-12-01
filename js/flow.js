@@ -89,11 +89,13 @@
 
   const km = m => (m >= 1000 ? `${(Math.round(m / 100) / 10).toString().replace('.', ',')} км` : `${m >= 100 ? Math.round(m / 10) * 10 : Math.max(5, Math.round(m / 5) * 5)} м`);
   const mins = m => { const n = Math.max(1, Math.round(m / 75)), a = n % 10, b = n % 100; return `${n} ${a === 1 && b !== 11 ? 'минута' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'минуты' : 'минут'} пешком`; };
-  function turnTile(r, s, rem) {
+  function turnTile(r, s, rem, here) {
     const t = r.nextTurn(s);
-    if (t && t.dist < rem - 6) tile.turn({ icon: t.side, big: km(t.dist), sub: t.side === 'right' ? 'и направо' : 'и налево' });
-    else tile.turn({ icon: 'ahead', big: km(rem), sub: 'прямо' });
+    const d = t && t.dist < rem - 6 ? { icon: t.side, big: km(t.dist), sub: t.side === 'right' ? 'и направо' : 'и налево' } : { icon: 'ahead', big: km(rem), sub: 'прямо' };
+    if (here) tile.here(here, d); else tile.turn(d);
   }
+  // 26.11: песня в дорогу играет в приложении (на переходе после точки n-1); файла нет — время идёт само
+  const songBefore = n => D.songs[n - 1] && n - 1 < LAST ? D.songs[n - 1] : null;
 
   /* Идём по пути: человек движется, карта поворачивается за ним с небольшим запозданием, как компас.
      o = { r0, r1 | rOf(rem), box, onFrame(rem) } */
@@ -147,7 +149,7 @@
     near: ['Шаг 2', 'Рядом со стартом', 'Фото крупнее, карта меньше, слева подсказка о повороте', 'Дойти до точки'],
     site1: ['Шаг 3', 'На месте, запускаем', 'Подсказка превращается в кнопку «Начать прогулку»', 'Начать прогулку'],
     story1: ['Шаг 4', 'Первый дроп', 'Рассказ идёт по частям. Фото листаются, соседнее выглядывает сбоку', 'Следующая часть'],
-    done: ['Шаг 5', 'Рассказ окончен', 'Плеер превращается в кнопку «Идём дальше»', 'Идём дальше'],
+    done: ['Шаг 5', 'Рассказ окончен', 'Плеер превращается в кнопку «К следующей точке»', 'К следующей точке'],
     to: ['Шаг 5', 'Идём к следующей точке', 'Карта ведёт, фото подсказывает, что искать', 'Дойти до точки'],
     site: ['Шаг 6', 'На нужной точке', 'Вибрация, «Вы на месте», кнопка «Слушать рассказ»', 'Слушать рассказ'],
     story: ['Шаг 7', 'Следующий дроп', 'Тот же экран, что в шаге 4: фото, аудио, подписи', 'Следующая часть'],
@@ -190,7 +192,7 @@
     Flow.state = st;
     App.emit('flow:state', st);
     W.replay(st.kind === 'done');
-    if (st.kind !== 'story' && st.kind !== 'road') A.pause();
+    if (st.kind !== 'story' && st.kind !== 'road' && !(st.kind === 'to' && songBefore(n) && A.key === 'song' + (n - 1))) A.pause();
     W.song(null); W.arrive(null);
     if (window.Finale && st.kind !== 'end') window.Finale.hide();
     hud(st.kind === 'site' && n === 1 ? 'site1' : st.kind === 'story' && n === 1 ? 'story1' : st.kind);
@@ -254,21 +256,22 @@
       const gk = galKey('then', n);
       const same = G.key === gk;
       G.set(gk, { hint: n === 1, index: same ? G.index : 0 });
-      if (how !== 'resume') { A.load(p.audio, st.part || 0, st.t || 0); }
+      const ahead = how !== 'resume' && App.ahead === n && A.key === p.audio;   // слушали заранее — продолжаем с того же места
+      App.ahead = 0;
+      if (how !== 'resume' && !ahead) { A.load(p.audio, st.part || 0, st.t || 0); }
       W.title(p.name, storySub(n));
-      tile.player(p, D.galleries[gk][0].src);
+      tile.player(p, D.galleries[gk][0].src, `Точка ${n}`);
       if (!stepped || !prev || prev.kind !== 'site') settle(st, prev);
       // 19.11 Андрей: «аудио я сам запускал, а не автоматически при переходе» — играет только после «Продолжить»
       // нажали «Слушать рассказ» / «Продолжить» — играет; шаг ведущего (→) только открывает рассказ
-      if (how === 'resume' || how === 'listen') A.play();
+      if (how === 'resume' || how === 'listen' || ahead) A.play();
     }
     else if (st.kind === 'done') {
       W.layout('walk'); W.hdr('walk'); W.pill(n);
       G.set(galKey('then', n), { index: G.key === galKey('then', n) ? G.index : 0 });
       // в конце Шенкина и Бялика в боте — «Песня в дорогу» со ссылкой на YouTube
-      W.title(p.name, D.songs[n] ? '' : 'Рассказ окончен');
-      W.song(D.songs[n]);
-      if (n === LAST) tile.finish(); else if (D.roads[n + 1]) tile.road(P(n + 1), D.roads[n + 1]); else tile.next(P(n + 1));
+      W.title(p.name, `Точка ${n} из ${LAST} · рассказ окончен`);
+      tile.player(p, D.galleries[galKey('then', n)][0].src, `Точка ${n}`, true);
       settle(st, prev);
     }
     else if (st.kind === 'road') {
@@ -276,8 +279,8 @@
       W.layout('walk'); W.hdr('walk'); W.pill(n);
       G.set('road' + n, {});
       if (how !== 'resume') A.load(D.roads[n].key, st.part || 0, st.t || 0);
-      W.title('История в дорогу', ''); W.arrive(n);
-      tile.player({ audioTitle: 'В дорогу' }, D.galleries['road' + n][0].src);
+      W.title(p.name, `Точка ${n} из ${LAST} · ${km(p.step)} · история в дорогу`);
+      tile.player({ audioTitle: D.roads[n].title || 'В дорогу' }, D.galleries['road' + n][0].src, 'История в дорогу');
       if (stepped && prev && prev.kind === 'done' && prev.n === n - 1) mapTween(key(st), 1.1); else settle(st, prev);
       if (how === 'resume' || how === 'listen') A.play();
     }
@@ -290,13 +293,21 @@
       W.layout('walk'); W.hdr('walk'); W.pill(n);
       G.set(galKey('where', n), {});
       const r = leg(n);
-      W.title(p.name, `Точка ${n} · ${km(p.step)} пешком`);
-      if (window.MOBILE) tile.here(p); else if (n === 2) tile.turn({ icon: 'uturn', big: km(p.step), sub: 'обернитесь' }); else turnTile(r, 0, r.len);
+      const song = songBefore(n);
+      W.title(p.name, `Точка ${n} из ${LAST} · ${km(p.step)}${song ? ' · песня в дорогу' : ''}`);
+      if (song) {
+        if (A.key !== 'song' + (n - 1)) A.load('song' + (n - 1));
+        tile.player({ audioTitle: song.title }, song.cover, 'Песня в дорогу');
+        if (how === 'listen' || how === 'step') A.play();
+      }
+      else if (n === 2) tile.here(p, { icon: 'uturn', big: km(p.step) }); else turnTile(r, 0, r.len, p);
       if (stepped && prev && prev.kind === 'done' && prev.n === n - 1) await mapTween(key(st), 1.1); else settle(st, prev);
     }
   }
 
   // что считать следующим шагом сценария
+  const nextAfter = n => (n === LAST ? [{ kind: 'end' }, 'step'] : D.roads[n + 1] ? [{ kind: 'road', n: n + 1 }, 'listen'] : [{ kind: 'to', n: n + 1 }, 'step']);
+  function stepOn(n) { const [s, how] = nextAfter(n); return go(s, how); }
   function step() {
     if (Flow.locked) return;
     if (busy) { speed = 6; return; }          // второй раз — доиграть переход быстро
@@ -305,7 +316,7 @@
     else if (s.kind === 'near') go({ kind: 'site', n: 1 }, 'step');
     else if (s.kind === 'site') (s.n === 1 ? startWalk() : go({ kind: 'story', n: s.n }, 'step'));
     else if (s.kind === 'story' || s.kind === 'road') A.next();
-    else if (s.kind === 'done') go(s.n === LAST ? { kind: 'end' } : { kind: D.roads[s.n + 1] ? 'road' : 'to', n: s.n + 1 }, 'step');
+    else if (s.kind === 'done') stepOn(s.n);
     else if (s.kind === 'to') go({ kind: 'site', n: s.n }, 'step');
   }
   const ORDER = [{ kind: 'far' }, { kind: 'near' }, { kind: 'site', n: 1 }, { kind: 'story', n: 1 }, { kind: 'done', n: 1 }, { kind: 'to', n: 2 }, { kind: 'site', n: 2 }, { kind: 'story', n: 2 }, { kind: 'done', n: 2 }, { kind: 'to', n: 3 }];
@@ -392,7 +403,7 @@
 
   // ---- события экрана
   App.on('tile:start', startWalk);
-  App.on('tile:here', () => cur && cur.kind === 'to' && go({ kind: 'site', n: cur.n }, 'step'));
+  App.on('tile:here', () => cur && (cur.kind === 'to' || cur.kind === 'road') && go({ kind: 'site', n: cur.n }, 'step'));
   App.on('tile:finish', () => cur && cur.kind === 'done' && go({ kind: 'end' }, 'step'));
   App.on('tile:next', () => cur.kind === 'done' && cur.n < LAST && go({ kind: 'to', n: cur.n + 1 }, 'step'));
   App.on('tile:arrive', () => cur && cur.kind === 'road' && go({ kind: 'site', n: cur.n }, 'step'));
@@ -404,7 +415,7 @@
   App.on('audio:done', () => { if (cur && cur.kind === 'story') go({ kind: 'done', n: cur.n }, 'step'); else if (cur && cur.kind === 'road') go({ kind: 'to', n: cur.n }, 'step'); });
 
   const Flow = window.Flow = {
-    state: null, locked: false, go, step, back, leg, km, mins, key, gal: galKey, get busy() { return busy; }, stop: stopAnim,
+    state: null, locked: false, go, step, back, stepOn, songBefore, P, leg, km, mins, key, gal: galKey, get busy() { return busy; }, stop: stopAnim,
     // уйти из прогулки (в каталог): остановить всё, что ещё едет или бежит
     cancel() { stopAnim(); walkToken++; Flow.locked = false; cur = null; },   // из каталога прогулка начинается заново, без пробежки по карте
     // из списка точек: «вести» и «слушать здесь»

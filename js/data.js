@@ -185,16 +185,18 @@
 
   /* «История в дорогу» — аудио на ходу перед точкой n (в боте кнопка «История в дорогу» после точек 7, 10 и 15) */
   const roads = {
-    8: { key: 'road1', go: 'До перекрёстка Ахад ха-Ам и Алленби' },
+    8: { key: 'road1', go: 'До перекрёстка Ахад ха-Ам и Алленби', title: 'Первые дома' },
     11: { key: 'road2', go: 'По Ахад ха-Ам до Шенкин' },
     16: { key: 'road3', go: 'К дому Бялика' }
   };
   Object.values(roads).forEach(r => { r.parts = AD[r.key].parts.length; r.total = AD[r.key].parts.reduce((s, x) => s + x.dur, 0); });
   // «Песня в дорогу» в конце точки (ссылка на YouTube, как в боте)
   const songs = {
-    11: { title: 'Песня в дорогу', who: 'YouTube', url: 'https://www.youtube.com/watch?v=BMu3jWVImgQ' },
-    16: { title: '«Эль ха-ципор»', who: 'Авишай Коэн', url: 'https://www.youtube.com/watch?v=1RJPRFCoOOY' }
+    // 26.11: песня играет в приложении, без YouTube; файла песни у нас нет — плеер идёт по таймеру (2:52 условно)
+    11: { title: 'Каланийот', who: 'Шошана Дамари', dur: 172, cover: I + 'w/38-tamar-80s.jpg', url: 'https://www.youtube.com/watch?v=BMu3jWVImgQ' },
+    16: { title: '«Эль ха-ципор»', who: 'Авишай Коэн', dur: 200, cover: I + 'w/48-byalik.jpg', url: 'https://www.youtube.com/watch?v=1RJPRFCoOOY' }
   };
+  Object.keys(songs).forEach(n => { AD['song' + n] = { name: songs[n].title, parts: [{ src: '', dur: songs[n].dur }] }; });
   // пять мест из финала бота «Что ещё посмотреть?» (адреса, часы, цены — с карточек Юли)
   const more = [
     { name: 'Музей в небоскрёбе Мигдаль Шалом', addr: 'Ахад ха-Ам, 9. Встаньте спиной к улице и лицом к небоскрёбу — вход слева', hours: 'Вс–чт 8–19, пт 8–14; сб и праздники закрыто', price: 'Бесплатно', text: 'Об основании Тель-Авива и первых десятилетиях города. Макет района и то, как жили основатели.' },

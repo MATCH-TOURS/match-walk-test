@@ -21,7 +21,7 @@
     { id: 'От песков', label: 'От песков · детям', title: 'От песков к небоскрёбам', sub: 'Для детей и подростков', dur: '1 час', img: J + 'sands-kids.jpg' },
     { id: 'Стрит-арт', title: 'Андеграундный Тель-Авив', sub: 'История стрит-арта', dur: '2,5–3 часа', img: J + 'street-art.jpg' },
     { id: 'Богемные следы', title: 'По богемным следам', sub: 'Ранний Тель-Авив', dur: '1,5 часа', img: J + 'bohemian.jpg' },
-    { id: 'Как рождался', label: 'Как рождался · бесплатно', title: 'Как рождался Тель-Авив', sub: 'Бесплатно · 10 минут', dur: '10 минут', free: true }
+    { id: 'Как рождался', label: 'Как рождался', title: 'Как рождался Тель-Авив', sub: 'Бесплатно · 10 минут', dur: '10 минут', free: true }
   ];
   const proj = ll => ({ x: C.w / 2 + (ll[1] - C.lon0) * C.kx * C.ppm, y: C.h / 2 - (ll[0] - C.lat0) * C.ky * C.ppm });
   WALKS.forEach(w => { w.ll = C.pins.find(p => p.id === w.id).ll; w.p = proj(w.ll); });
@@ -129,16 +129,24 @@
     return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 }; })();   // середина пути: на неё ставим карту
   const routeSvg = (() => {
     const d = 'M' + MDW.routes.walk.map(m2px).map(p => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L');
-    const dots = MDW.points.map(p => m2px([p.x, p.y])).map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.2"/>`).join('');
     return `<svg class="c-route" viewBox="0 0 ${C.w} ${C.h}" width="${C.w}" height="${C.h}" aria-hidden="true">
-      <path d="${d}" fill="none" stroke="#282828" stroke-opacity=".22" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-      <path d="${d}" fill="none" stroke="#F2CF4A" stroke-opacity=".9" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-      <g fill="#F2CF4A" stroke="#282828" stroke-width="1.2" vector-effect="non-scaling-stroke">${dots}</g></svg>`;
+      <path d="${d}" fill="none" stroke="#FFFCF5" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      <path d="${d}" fill="none" stroke="#282828" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
   })();
+  /* 01.12 (Paper, экран 2): вместо метки и точек — флажки. Старт зелёный, финиш в клетку, остальные маленькие тёмные;
+     точки 1–6 под стартом, 14–15 — один флажок. Графика из tools/minimap/flags.py. При зуме флажки того же размера. */
+  const FLAG = {
+    stop: '<svg width="21.7" height="31.2" viewBox="0 0 21.7 31.2" style="margin:-25px 0 0 -6.2px"><g transform="translate(6.2 25)"><path d="M0.00 -21.00L0.83 -21.05L1.65 -21.00L2.46 -20.86L3.27 -20.63L4.07 -20.33L4.86 -19.97L5.66 -19.55L6.47 -19.09L7.28 -18.60L8.09 -18.08L8.92 -17.56L9.76 -17.03L10.62 -16.50L11.50 -16.00L10.62 -15.32L9.76 -14.71L8.92 -14.15L8.09 -13.65L7.28 -13.20L6.47 -12.80L5.66 -12.45L4.86 -12.14L4.07 -11.87L3.27 -11.63L2.46 -11.43L1.65 -11.26L0.83 -11.12L0.00 -11.00Z" fill="#FFFCF5" stroke="#FFFCF5" stroke-width="3.2" stroke-linejoin="round"/><path d="M0 -21.00V0" stroke="#FFFCF5" stroke-width="4.7" stroke-linecap="round" fill="none"/><circle cx="0" cy="0" r="3.48" fill="#FFFCF5"/><path d="M0.00 -21.00L0.83 -21.05L1.65 -21.00L2.46 -20.86L3.27 -20.63L4.07 -20.33L4.86 -19.97L5.66 -19.55L6.47 -19.09L7.28 -18.60L8.09 -18.08L8.92 -17.56L9.76 -17.03L10.62 -16.50L11.50 -16.00L10.62 -15.32L9.76 -14.71L8.92 -14.15L8.09 -13.65L7.28 -13.20L6.47 -12.80L5.66 -12.45L4.86 -12.14L4.07 -11.87L3.27 -11.63L2.46 -11.43L1.65 -11.26L0.83 -11.12L0.00 -11.00Z" fill="#282828"/><path d="M0 -22.00V0" stroke="#282828" stroke-width="1.5" stroke-linecap="round" fill="none"/><circle cx="0" cy="0" r="2.2" fill="#282828"/></g></svg>',
+    start: '<svg width="45" height="62" viewBox="0 0 45 62" style="margin:-54px 0 0 -8px"><g transform="translate(8 54)"><path d="M0.00 -50.00L2.39 -50.29L4.74 -50.24L7.06 -49.89L9.37 -49.27L11.67 -48.43L13.96 -47.41L16.25 -46.23L18.56 -44.94L20.88 -43.58L23.23 -42.18L25.60 -40.79L28.02 -39.44L30.48 -38.16L33.00 -37.00L30.48 -35.09L28.02 -33.41L25.60 -31.94L23.23 -30.66L20.88 -29.55L18.56 -28.60L16.25 -27.77L13.96 -27.06L11.67 -26.43L9.37 -25.88L7.06 -25.38L4.74 -24.92L2.39 -24.46L0.00 -24.00Z" fill="#FFFCF5" stroke="#FFFCF5" stroke-width="4.8" stroke-linejoin="round"/><path d="M0 -50.00V0" stroke="#FFFCF5" stroke-width="7.4" stroke-linecap="round" fill="none"/><circle cx="0" cy="0" r="5.92" fill="#FFFCF5"/><path d="M0.00 -50.00L2.39 -50.29L4.74 -50.24L7.06 -49.89L9.37 -49.27L11.67 -48.43L13.96 -47.41L16.25 -46.23L18.56 -44.94L20.88 -43.58L23.23 -42.18L25.60 -40.79L28.02 -39.44L30.48 -38.16L33.00 -37.00L30.48 -35.09L28.02 -33.41L25.60 -31.94L23.23 -30.66L20.88 -29.55L18.56 -28.60L16.25 -27.77L13.96 -27.06L11.67 -26.43L9.37 -25.88L7.06 -25.38L4.74 -24.92L2.39 -24.46L0.00 -24.00Z" fill="#2F8F4E"/><path d="M0 -51.00V0" stroke="#282828" stroke-width="2.6" stroke-linecap="round" fill="none"/><circle cx="0" cy="0" r="4" fill="#282828"/></g></svg>',
+    finish: '<svg width="45" height="62" viewBox="0 0 45 62" style="margin:-54px 0 0 -8px"><g transform="translate(8 54)"><path d="M0.00 -50.00L2.39 -50.29L4.74 -50.24L7.06 -49.89L9.37 -49.27L11.67 -48.43L13.96 -47.41L16.25 -46.23L18.56 -44.94L20.88 -43.58L23.23 -42.18L25.60 -40.79L28.02 -39.44L30.48 -38.16L33.00 -37.00L30.48 -35.09L28.02 -33.41L25.60 -31.94L23.23 -30.66L20.88 -29.55L18.56 -28.60L16.25 -27.77L13.96 -27.06L11.67 -26.43L9.37 -25.88L7.06 -25.38L4.74 -24.92L2.39 -24.46L0.00 -24.00Z" fill="#FFFCF5" stroke="#FFFCF5" stroke-width="4.8" stroke-linejoin="round"/><path d="M0 -50.00V0" stroke="#FFFCF5" stroke-width="7.4" stroke-linecap="round" fill="none"/><circle cx="0" cy="0" r="5.92" fill="#FFFCF5"/><path d="M0.00 -50.00L2.39 -50.29L4.74 -50.24L7.06 -49.89L9.37 -49.27L11.67 -48.43L13.96 -47.41L16.25 -46.23L18.56 -44.94L20.88 -43.58L23.23 -42.18L25.60 -40.79L28.02 -39.44L30.48 -38.16L33.00 -37.00L30.48 -35.09L28.02 -33.41L25.60 -31.94L23.23 -30.66L20.88 -29.55L18.56 -28.60L16.25 -27.77L13.96 -27.06L11.67 -26.43L9.37 -25.88L7.06 -25.38L4.74 -24.92L2.39 -24.46L0.00 -24.00Z" fill="#FFFCF5"/><path d="M0.00 -43.50L0.00 -50.00L0.00 -50.00L6.32 -50.00L6.50 -49.97L6.50 -43.50Z" fill="#282828"/><path d="M0.00 -30.50L0.00 -37.00L6.50 -37.00L6.50 -30.50Z" fill="#282828"/><path d="M0.00 -24.00L0.00 -24.00L0.00 -24.00Z" fill="#282828"/><path d="M6.50 -37.00L6.50 -43.50L13.00 -43.50L13.00 -37.00Z" fill="#282828"/><path d="M6.50 -30.50L13.00 -30.50L13.00 -26.79L11.67 -26.43L9.37 -25.88L7.06 -25.38L6.50 -25.27Z" fill="#282828"/><path d="M13.00 -43.50L13.00 -47.84L13.96 -47.41L16.25 -46.23L18.56 -44.94L19.50 -44.39L19.50 -43.50Z" fill="#282828"/><path d="M13.00 -30.50L13.00 -37.00L19.50 -37.00L19.50 -30.50Z" fill="#282828"/><path d="M19.50 -37.00L19.50 -43.50L21.01 -43.50L23.23 -42.18L25.60 -40.79L26.00 -40.57L26.00 -37.00Z" fill="#282828"/><path d="M19.50 -30.50L22.88 -30.50L20.88 -29.55L19.50 -28.98Z" fill="#282828"/><path d="M26.00 -37.00L32.50 -37.00L32.50 -36.62L30.48 -35.09L28.02 -33.41L26.00 -32.18Z" fill="#282828"/><path d="M32.50 -37.00L32.50 -37.23L33.00 -37.00L33.00 -37.00Z" fill="#282828"/><path d="M0.00 -50.00L2.39 -50.29L4.74 -50.24L7.06 -49.89L9.37 -49.27L11.67 -48.43L13.96 -47.41L16.25 -46.23L18.56 -44.94L20.88 -43.58L23.23 -42.18L25.60 -40.79L28.02 -39.44L30.48 -38.16L33.00 -37.00L30.48 -35.09L28.02 -33.41L25.60 -31.94L23.23 -30.66L20.88 -29.55L18.56 -28.60L16.25 -27.77L13.96 -27.06L11.67 -26.43L9.37 -25.88L7.06 -25.38L4.74 -24.92L2.39 -24.46L0.00 -24.00Z" fill="none" stroke="#282828" stroke-width="1.2" stroke-linejoin="round"/><path d="M0 -51.00V0" stroke="#282828" stroke-width="2.6" stroke-linecap="round" fill="none"/><circle cx="0" cy="0" r="4" fill="#282828"/></g></svg>'
+  };
+  const FLAGS = [[14, 'stop'], [13, 'stop'], [11, 'stop'], [10, 'stop'], [9, 'stop'], [8, 'stop'], [7, 'stop'], [12, 'stop'], [16, 'finish'], [1, 'start']]
+    .map(([n, k]) => ({ k, p: m2px([MDW.points[n - 1].x, MDW.points[n - 1].y]) }));
   const PLAY = `<svg class="i-play" width="14" height="16" viewBox="0 0 16 18"><path d="M2 1l13 8-13 8z" fill="#282828"/></svg>`;
   const node = el(`<div class="cat">
     <div class="c-map"><div class="c-pan"><img class="c-img" src="${style.src}" alt="">${routeSvg}
       <div class="c-you" style="left:${YOU.x}px;top:${YOU.y}px"><i></i></div>
+      ${FLAGS.map((f, i) => `<div class="c-flag k-${f.k}" style="left:${f.p.x}px;top:${f.p.y}px">${FLAG[f.k]}</div>`).join('')}
       ${WALKS.map((w, i) => `<div class="c-pin" data-i="${i}" style="left:${w.p.x}px;top:${w.p.y}px">${pinSvg(28, 36, true, w.real)}<b>${w.label || w.id}</b></div>`).join('')}
       ${POIS.map((o, i) => o.kind === 'head'
         ? `<div class="c-head" data-p="${i}" style="left:${o.p.x}px;top:${o.p.y}px"><s></s><div class="h-fl"><div class="h-ball" style="background-image:url(${o.img})"></div></div><b class="h-name">${o.short}</b><div class="h-say"><span class="h-wave"><i></i><i></i><i></i><i></i><i></i></span><span>${o.short}</span><em></em></div></div>`
@@ -153,13 +161,13 @@
       <button class="c-loc tap" aria-label="Я здесь"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M19 3L3.5 9.6l6.3 2.6 2.6 6.3L19 3z" fill="#282828" stroke="#282828" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
     <div class="c-dim"></div>
     <div class="cs"><div class="cs-grab"></div><button class="cs-x tap" aria-label="Закрыть"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9" fill="none" stroke="#282828" stroke-width="1.8" stroke-linecap="round"/></svg></button>
-      <div class="cs-top"><div class="r">${XB(36)}<b></b><button class="cs-buy tap soft"><span></span></button></div></div>
+      <div class="cs-top"><div class="r">${XB(44)}<b></b><button class="cs-buy tap soft"><span></span></button></div></div>
       <div class="cs-peek"></div><div class="cs-full"></div></div>
     <div class="c-buy"><button class="c-frag tap soft" aria-label="Фрагмент">${PLAY}${ICON.pause('#282828', 16)}</button><button class="c-pay tap soft"><span></span></button></div>
   </div>`);
   $('#app').append(node);
   const q = s => node.querySelector(s), qa = s => [...node.querySelectorAll(s)];
-  const pan = q('.c-pan'), pins = qa('.c-pin'), pois = qa('.c-poi, .c-head'), sheet = q('.cs'), peek = q('.cs-peek'), full = q('.cs-full'), dim = q('.c-dim'), fragBtn = q('.c-frag'), payBtn = q('.c-pay'), topBuy = q('.cs-buy');
+  const pan = q('.c-pan'), pins = qa('.c-pin'), flags = qa('.c-flag'), pois = qa('.c-poi, .c-head'), sheet = q('.cs'), peek = q('.cs-peek'), full = q('.cs-full'), dim = q('.c-dim'), fragBtn = q('.c-frag'), payBtn = q('.c-pay'), topBuy = q('.cs-buy');
 
   /* ---- карта: двигается пальцем, при выборе метки подвозит её в центр над шторкой.
      Зум: щипок на тачпаде (wheel + ctrl), двойной тап. Два пальца на тачпаде — прокрутка.
@@ -171,6 +179,7 @@
     node.querySelectorAll('.c-img, .c-route').forEach(i => { i.style.width = C.w * z + 'px'; i.style.height = C.h * z + 'px'; });
     pins.forEach((p, i) => { p.style.left = WALKS[i].p.x * z + 'px'; p.style.top = WALKS[i].p.y * z + 'px'; });
     pois.forEach(p => { const o = POIS[p.dataset.p]; if (o.path) return; p.style.left = o.p.x * z + 'px'; p.style.top = o.p.y * z + 'px'; });   // идущие головы ставит stroll()
+    flags.forEach((f, i) => { f.style.left = FLAGS[i].p.x * z + 'px'; f.style.top = FLAGS[i].p.y * z + 'px'; });
     you.style.left = YOU.x * z + 'px'; you.style.top = YOU.y * z + 'px';
   }
   const setPan = (x, y) => { tx = clamp(x, 390 - C.w * z, 0); ty = clamp(y, 844 - C.h * z, 0); pan.style.transform = `translate(${tx}px, ${ty}px)`; };
@@ -212,8 +221,8 @@
   const fragUI = () => {
     const on = !fa.paused, t = fa.currentTime || 0, d = fa.duration || frag.dur;
     node.classList.toggle('fplay', on);
-    // кнопка внизу — только ▶/❚❚ (классы .i-play/.i-pause); время и полоска — на «Пластинке» в шторке
-    const u = full.querySelector('.jf-lab u'); if (u) { u.style.width = t / d * 100 + '%'; full.querySelector('.jf-lab span').textContent = App.fmt(on || t > 0 ? t : d); }
+    // кнопка внизу — только ▶/❚❚ (классы .i-play/.i-pause); время и полоска — на CD-плитке в шторке
+    const u = full.querySelector('.jf-cd u'); if (u) { u.style.width = t / d * 100 + '%'; full.querySelector('.jf-cd em').textContent = App.fmt(on || t > 0 ? t : d); }
   };
   const fragToggle = () => { if (fa.paused) { App.audio.pause(); fa.play().catch(() => {}); } else fa.pause(); };
   ['play', 'pause', 'timeupdate', 'ended'].forEach(ev => fa.addEventListener(ev, fragUI));
@@ -222,7 +231,7 @@
 
   // ---- шторка прогулки
   let sel = -1, state = '';
-  const TOP = { '': 860, peek: 536, full: 59 };
+  const TOP = { '': 860, peek: 536, full: 0 };   // 01.12: раскрытая — весь экран, карты над ней нет
   function setSheet(s) {
     state = s; node.dataset.sheet = s;
     sheet.style.transform = `translateY(${TOP[s]}px)`;
@@ -230,7 +239,7 @@
     dim.style.opacity = s === 'full' ? .4 : 0;
     sbUpdate();
     if (!s) {
-      node.classList.remove('picked'); pins.forEach(p => p.classList.remove('sel')); sel = -1;
+      node.classList.remove('picked', 'routed'); pins.forEach(p => p.classList.remove('sel')); sel = -1;
       if (!fa.paused) fa.pause();
       full.scrollTop = 0; sheet.classList.remove('scrolled'); node.classList.remove('scrolled');
     }
@@ -240,7 +249,6 @@
   full.addEventListener('scroll', () => {
     const on = state === 'full' && full.scrollTop > 150; if (on === sheet.classList.contains('scrolled')) return;
     sheet.classList.toggle('scrolled', on); node.classList.toggle('scrolled', on);
-    sheet.style.transform = `translateY(${on ? 0 : TOP.full}px)`;
   });
   full.addEventListener('click', e => {
     const c = e.target.closest('.jf-cover'); if (!c) return;
@@ -280,6 +288,9 @@
     });
     if (n) n.addEventListener('click', () => { App.tick(); go(cur >= items.length - 1 ? 0 : cur + 1); });   // у одного отзыва счётчика нет
   }
+  // CD-плитка фрагмента (01.12): та же пластинка, что в прогулке
+  const HUB = `<svg class="hub" width="48" height="48" viewBox="-24 -24 48 48"><defs><linearGradient id="hubc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EAD493"/><stop offset=".35" stop-color="#B8924A"/><stop offset=".6" stop-color="#F4E6B8"/><stop offset="1" stop-color="#94743A"/></linearGradient></defs><circle r="21.6" fill="#2A2724"/><circle r="20.8" fill="url(#hubc)"/><circle r="17.2" fill="#B5AFA3"/><circle r="16.6" fill="#C9C3B8"/><circle r="13.2" fill="#FFFCF5"/><circle r="11.2" fill="#E9E3D6" stroke="#1C1B192E" stroke-width=".8"/></svg>`;
+  const BARS = `<svg class="bars" width="17" height="12" viewBox="0 0 17 12"><g fill="#6B6559"><rect x="0.4" y="4" width="1.3" height="4" rx=".65"/><rect x="2.8" y="2" width="1.3" height="8" rx=".65"/><rect x="5.2" y="3.5" width="1.3" height="5" rx=".65"/><rect x="7.6" y="0" width="1.3" height="12" rx=".65"/><rect x="10" y="3.5" width="1.3" height="5" rx=".65"/><rect x="12.4" y="2" width="1.3" height="8" rx=".65"/><rect x="14.8" y="4" width="1.3" height="4" rx=".65"/></g></svg>`;
   const thBg = w => w.img ? `style="background-image:url(${w.img})"` : '';
   const ttl = w => w.real ? 'Тель-Авив<br>100 лет назад' : w.title;
   let ph = 0;
@@ -293,13 +304,11 @@
     const idx = WALKS.indexOf(w) + 1;
     if (w.real) {
       ph = 0;
-      full.innerHTML = `<div class="jf-head"><div class="j-rule"><span>Match · аудиопрогулка</span><span>Тель-Авив</span><span>${idx} / ${WALKS.length}</span>${XB()}</div>
+      full.innerHTML = `<div class="jf-head"><div class="jf-bar">${XB(44)}<span>Match · аудиопрогулка</span><span>${idx} / ${WALKS.length}</span></div>
           <h1>${ttl(w)}</h1><div class="jf-meta"><span>Рассказывает ${D.walk.guide}</span><span>${w.dur} · ${D.walk.pts} · ${D.walk.km} км</span></div></div>
         <div class="jf-cover" ${thBg(w)}></div>
         <div class="jf-quote"><p>«16 точек в центре города. Пески на месте улиц, розыгрыш участков и дом, которого больше нет»</p>
-          <div class="jf-fly"><div class="jf-rec"><div class="jf-card"><div class="jf-disc"><s></s><em></em><button class="pb tap" aria-label="Фрагмент"><b><svg class="i-play" width="16" height="16" viewBox="0 0 16 16"><path d="M4.5 2.5L13 8L4.5 13.5Z" fill="#1C1B19" stroke="#1C1B19" stroke-width="1.5" stroke-linejoin="round"/></svg>${ICON.pause('#1C1B19', 16)}</b></button></div>
-              <div class="jf-lab">Фрагмент<i><u></u></i><span>${App.fmt(frag.dur)}</span></div></div>
-              <div class="jf-steps"><button class="tap" data-a="back" aria-label="Сначала"><svg width="16" height="14" viewBox="0 0 16 14"><rect x="1.5" y="1" width="2.8" height="12" rx="1" fill="#F0EADE"/><path d="M14.5 1.2L5.5 7L14.5 12.8Z" fill="#F0EADE" stroke="#F0EADE" stroke-linejoin="round"/></svg></button><i></i><button class="tap" data-a="fwd" aria-label="Вперёд на 15 секунд"><svg width="16" height="14" viewBox="0 0 16 14"><path d="M1.5 1.2L10.5 7L1.5 12.8Z" fill="#F0EADE" stroke="#F0EADE" stroke-linejoin="round"/><rect x="11.7" y="1" width="2.8" height="12" rx="1" fill="#F0EADE"/></svg></button></div></div>
+          <div class="jf-fly"><button class="jf-cd tap soft" aria-label="Послушать фрагмент"><s></s>${HUB}<span class="tx">${BARS}<i>Послушать</i><b>Фрагмент</b><span class="bar"><u></u></span><em>${App.fmt(frag.dur)}</em></span></button>
             <div class="jf-nums"><div><b>16</b><span>точек в центре</span></div><div><b>35</b><span>коротких рассказов</span></div><div><b>2,6 км</b><span>пешком, 1,5 часа</span></div></div></div></div>
         <div class="jf-sec"><div class="j-rule"><span>01 — Тогда</span><button class="jf-n tap">1 / ${PHOTOS.length} →</button></div>
           <div class="jf-pair jf-then"><div class="cap"><b>${PHOTOS[0].title}</b><span>${PHOTOS[0].sub}</span></div><div class="jf-strip">${PHOTOS.map((p, i) => `<div class="jf-ph" data-i="${i}" style="background-image:url(${p.src})"></div>`).join('')}</div></div></div>
@@ -318,9 +327,7 @@
       strip(full.querySelector('.jf-then').parentNode, PHOTOS);
       strip(full.querySelector('.jf-revs').parentNode, REVIEWS, '12px');
       const rt = full.querySelector('.jf-route'); rt.addEventListener('click', () => { App.tick(); App.mapFrom(rt); });
-      full.querySelector('.pb').addEventListener('click', fragToggle);
-      full.querySelector('[data-a=back]').addEventListener('click', () => { fa.currentTime = 0; fragUI(); });
-      full.querySelector('[data-a=fwd]').addEventListener('click', () => { fa.currentTime = Math.min((fa.duration || frag.dur) - .5, fa.currentTime + 15); fragUI(); });
+      full.querySelector('.jf-cd').addEventListener('click', fragToggle);
       full.querySelector('[data-a=routes]').addEventListener('click', () => App.emit('ui:routes'));
       // «Вдвоём»: сразу купить на двоих (Андрей 19.11), та же условная покупка
       const b2 = full.querySelector('.jf-buy2'); if (b2) b2.addEventListener('click', () => { b2.textContent = 'Покупаем на двоих…'; buy(); });
@@ -332,7 +339,7 @@
         ? `<div><b>${w.dur}</b><span>слушать</span></div><div><b>0 ₪</b><span>бесплатно</span></div><div><b>${d.km.replace(' от вас', '')}</b><span>от вас до старта</span></div>`
         : `<div><b>${w.dur}</b><span>пешком</span></div><div><b>${PRICE}</b><span>за одного</span></div><div><b>160 ₪</b><span>на двоих</span></div>`;
       let n = 0; const sec = t => `<div class="j-rule"><span>${String(++n).padStart(2, '0')} — ${t}</span></div>`;
-      full.innerHTML = `<div class="jf-head"><div class="j-rule"><span>Match · аудиопрогулка</span><span>Тель-Авив</span><span>${idx} / ${WALKS.length}</span>${XB()}</div>
+      full.innerHTML = `<div class="jf-head"><div class="jf-bar">${XB(44)}<span>Match · аудиопрогулка</span><span>${idx} / ${WALKS.length}</span></div>
           <h1>${ttl(w)}</h1><div class="jf-meta"><span>${w.sub}</span><span>${w.dur}</span></div></div>
         ${w.img ? `<div class="jf-cover" ${thBg(w)}></div>` : ''}
         <div class="jf-quote"><div class="jf-fly"><div class="jf-nums jf-nums-row">${nums}</div></div></div>
@@ -357,7 +364,7 @@
     const w = WALKS[i];
     if (PoiSheet.isOpen()) PoiSheet.close();
     if (sel !== i) { if (!fa.paused) fa.pause(); fa.currentTime = 0; sel = i; fill(w); App.tick(); }
-    node.classList.add('picked'); pins.forEach((p, k) => p.classList.toggle('sel', k === i));
+    node.classList.add('picked'); node.classList.toggle('routed', !!w.real); pins.forEach((p, k) => p.classList.toggle('sel', k === i));
     q('.c-route').classList.toggle('on', !!w.real);
     center(w.real ? ROUTE_C : w.p, 195, w.real ? 290 : 300);   // у «100 лет назад» — весь путь над шторкой
     setSheet(to);
@@ -464,19 +471,19 @@
   let y0 = 0;
   App.drag(sheet, {
     axis: 'y',
-    start: e => !e.target.closest('.jf-steps, .jf-disc'),
+    start: e => !e.target.closest('.jf-cd'),
     accept: (dx, dy) => state !== 'full' || (dy > 0 && full.scrollTop <= 0),
     grab() { y0 = TOP[state]; sheet.classList.add('drag'); },
     move(dx, dy) {
-      const y = clamp(y0 + dy, 59, 860);
+      const y = clamp(y0 + dy, 0, 860);
       sheet.style.transform = `translateY(${y}px)`;
-      dim.style.opacity = clamp((TOP.peek - y) / (TOP.peek - 59), 0, 1) * .4;
+      dim.style.opacity = clamp((TOP.peek - y) / TOP.peek, 0, 1) * .4;
       sheet.classList.toggle('full', y < 300);
     },
     end(dx, dy, vx, vy) {
       sheet.classList.remove('drag');
       const y = y0 + dy;
-      if (vy < -500 || (vy < 300 && y < 300)) setSheet('full');
+      if (vy < -500 || (vy < 300 && y < (y0 === TOP.full ? 160 : 300))) setSheet('full');
       else if (y > 700 || (vy > 900 && y0 === TOP.peek)) setSheet('');
       else setSheet('peek');
     }
@@ -576,7 +583,7 @@
     App.mapStyle = s; App.emit('mapstyle', s);
     const rc = full.querySelector('.jf-route img'); if (rc) rc.src = routeCard();
   }
-  function routeCard() { return style.walk ? `assets/map/styles/${style.id}/route-card.jpg` : 'assets/map/route-card.svg'; }
+  function routeCard() { return style.walk ? `assets/map/styles/${style.id}/route-card.jpg` : 'assets/map/route-card-flags.svg'; }
 
   q('.c-prof').addEventListener('click', () => App.toast('Профиля в прототипе нет'));
 

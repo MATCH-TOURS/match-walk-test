@@ -8,6 +8,7 @@
     play14: c => `<svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 1.5l9.5 5.5L3 12.5z" fill="${c || '#282828'}"/></svg>`,
     route: '<svg width="20" height="20" viewBox="0 0 20 20"><circle cx="5" cy="15.5" r="2" fill="none" stroke="#FFFCF5" stroke-width="1.6"/><circle cx="15" cy="4.5" r="2" fill="none" stroke="#FFFCF5" stroke-width="1.6"/><path d="M7 15.5h6.5a2.75 2.75 0 0 0 0-5.5h-7a2.75 2.75 0 0 1 0-5.5H13" fill="none" stroke="#FFFCF5" stroke-width="1.6" stroke-linecap="round"/></svg>',
     replay: '<svg width="20" height="20" viewBox="0 0 24 24"><path d="M1 4v6h6" fill="none" stroke="#282828" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" fill="none" stroke="#282828" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    check: '<svg width="22" height="22" viewBox="0 0 22 22"><path d="M5 11.5l4 4 8-9" fill="none" stroke="#282828" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     arrow: '<svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="#282828" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     turn: '<svg width="40" height="40" viewBox="0 0 40 40"><path d="M12 35V20a7 7 0 0 1 7-7h13" fill="none" stroke="#FFFCF5" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 6l8 7-8 7" fill="none" stroke="#FFFCF5" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     uturn: '<svg width="40" height="40" viewBox="0 0 40 40"><path d="M11 35V17a8.5 8.5 0 0 1 17 0v12" fill="none" stroke="#FFFCF5" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M20.5 23l7.5 7.5 7.5-7.5" fill="none" stroke="#FFFCF5" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -174,41 +175,66 @@
         face.querySelector('b').textContent = d.big;
         face.querySelector('span').textContent = d.sub;
       },
-      // телефон (20.11): точки рядом, GPS их не различит — человек сам говорит, что дошёл
-      here(p) { swap('here', dark('t-go', `<div class="t-num">${p.n}</div><div class="t-round">${ICON.arrow}</div>`, 'Я на месте', `${p.name} · ${p.step} м`, 'tile:here')); },
+      // старая плитка «Вы на месте» (20.11) — заменена новой ниже
+      hereOld(p) { swap('here', dark('t-go', `<div class="t-num">${p.n}</div><div class="t-round">${ICON.arrow}</div>`, 'Вы на месте', `${p.name} · ${p.step} м`, 'tile:here')); },
       // последняя точка: в боте «Когда дослушаете, нажимайте последнюю кнопку» → финал
       finish() { swap('finish', dark('t-go t-start', `${ICON.logo('#FFFCF5')}<div class="t-round">${ICON.arrow}</div>`, 'Дальше', 'Финал прогулки', 'tile:finish')); },
       // после точек 7, 10 и 15 в боте вместо «Вперёд» кнопка «История в дорогу»
       road(p, r) { swap('road', dark('t-go', `<div class="t-num">${p.n}</div><div class="t-round">${ICON.play('#282828', 18)}</div>`, 'История в дорогу', `На ходу · ${App.fmt(r.total)}`, 'tile:road')); },
       start() { swap('start', dark('t-go t-start', `${ICON.logo('#FFFCF5')}<div class="t-round">${ICON.arrow}</div>`, 'Начать прогулку', `${D.walk.pts} · ${D.walk.km} км`, 'tile:start')); },
-      next(p) { swap('next', dark('t-go', `<div class="t-num">${p.n}</div><div class="t-round">${ICON.arrow}</div>`, 'Идём дальше', `${p.name} · ${p.step} м`, 'tile:next')); },
+      next(p) { swap('next', dark('t-go', `<div class="t-num">${p.n}</div><div class="t-round">${ICON.arrow}</div>`, 'К следующей точке', `${p.name} · ${p.step} м`, 'tile:next')); },
       listen(p) { swap('listen', dark('', `<div class="t-num">${p.n}</div><div class="t-round">${ICON.play('#282828', 18)}</div>`, 'Слушать рассказ', p.meta, 'tile:listen')); },
-      player(p, photo) {
+      /* «Вы на месте» (26.11, Paper LJR): тёмная плитка, сверху поворот и метры, справа ✓; тап = дошёл.
+         d = { icon, big } — подсказка о повороте, если есть */
+      here(p, d) {
+        if (type !== 'here') swap('here', (() => {
+          const n = el(`<div class="t-face t-dark t-here tap"><div class="t-top"><div class="th-turn"><div class="t-ico">
+            <svg class="i-right" width="30" height="30" viewBox="0 0 40 40">${ICON.turn.replace(/<\/?svg[^>]*>/g, '')}</svg>
+            <svg class="i-left" width="30" height="30" viewBox="0 0 40 40"><g transform="translate(40 0) scale(-1 1)">${ICON.turn.replace(/<\/?svg[^>]*>/g, '')}</g></svg>
+            <svg class="i-uturn" width="30" height="30" viewBox="0 0 40 40">${ICON.uturn.replace(/<\/?svg[^>]*>/g, '')}</svg>
+            <svg class="i-ahead" width="30" height="30" viewBox="0 0 40 40">${ICON.ahead.replace(/<\/?svg[^>]*>/g, '')}</svg>
+            </div><i></i></div><div class="t-round">${ICON.check.replace('#282828', '#2F8F4E')}</div></div><div class="t-txt"><b>Вы на месте</b><span></span></div></div>`);
+          n.addEventListener('click', () => App.emit('tile:here'));
+          return n;
+        })());
+        d = d || { icon: 'ahead', big: '' };
+        face.querySelectorAll('.t-ico svg').forEach(s => s.classList.toggle('off', !s.classList.contains('i-' + d.icon)));
+        face.querySelector('.th-turn i').textContent = (d.big || '').replace(' ', '\u202F');   // узкий пробел: «150 м» влезает рядом с ✓
+        face.querySelector('.t-txt span').textContent = p.name;
+      },
+      /* Диск-CD (26.11, Paper «Плитка · Пластинка»): светлая карточка, диск с фото уходит за верхний край,
+         под ним — подпись, название, прогресс по частям и время всего рассказа. Тап по диску — пауза / продолжить.
+         o = { label, name, photo, done } ; done — «Прослушано»: вместо времени «↺ Ещё раз» */
+      player(p, photo, label, done) {
         const A = App.audio;
-        const n = swap('player', el(`<div class="t-face t-player">
+        const n = swap(done ? 'done' : 'player', el(`<div class="t-face t-player${done ? ' t-cd-done' : ''}">
           <div class="tp-card tap soft">
-            <div class="tp-disc"><div class="tp-spin" style="background-image:url('${photo}')"></div><div class="tp-hole"></div></div>
-            <div class="tp-info"><div class="tp-name">${p.audioTitle}</div><div class="tp-segs"></div><div class="tp-time"><b>0:00</b><span></span></div></div>
+            <div class="tp-disc"><div class="tp-spin" style="background-image:url('${photo}')"></div></div>
+            <svg class="tp-hub" width="48" height="48" viewBox="-24 -24 48 48"><defs><linearGradient id="hubg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EAD493"/><stop offset=".35" stop-color="#B8924A"/><stop offset=".6" stop-color="#F4E6B8"/><stop offset="1" stop-color="#94743A"/></linearGradient></defs>
+              <circle r="21.6" fill="#2A2724"/><circle r="20.8" fill="url(#hubg)"/><circle r="17.2" fill="#B5AFA3"/><circle r="16.6" fill="#C9C3B8"/><circle r="13.2" fill="#FFFCF5"/><circle r="11.2" fill="#E9E3D6" stroke="#1C1B192E" stroke-width=".8"/></svg>
+            <div class="tp-info">
+              <svg class="tp-bars" width="17" height="12" viewBox="0 0 17 12"><g fill="#6B6559"><rect x=".4" y="4" width="1.3" height="4" rx=".65"/><rect x="2.8" y="2" width="1.3" height="8" rx=".65"/><rect x="5.2" y="3.5" width="1.3" height="5" rx=".65"/><rect x="7.6" y="0" width="1.3" height="12" rx=".65"/><rect x="10" y="3.5" width="1.3" height="5" rx=".65"/><rect x="12.4" y="2" width="1.3" height="8" rx=".65"/><rect x="14.8" y="4" width="1.3" height="4" rx=".65"/></g></svg>
+              <div class="tp-label"></div><div class="tp-name"></div><div class="tp-segs"></div>
+              <div class="tp-time">${done ? '<em>↺ Ещё раз</em>' : '<b>0:00</b><span></span>'}</div></div>
           </div>
-          <button class="tp-play tap" data-nodrag aria-label="Пауза">${ICON.pause('#1C1B19')}${ICON.play('#1C1B19')}</button>
-          <div class="tp-step"><button class="tp-prev tap" aria-label="Назад">${ICON.prev('#F0EADE')}</button><i></i><button class="tp-next tap" aria-label="Дальше">${ICON.next('#F0EADE')}</button></div>
         </div>`));
-        n.querySelector('.tp-segs').innerHTML = A.parts.map(() => '<i><b></b></i>').join('');
-        n.querySelector('.tp-card').addEventListener('click', () => App.emit('tile:player'));
-        n.querySelector('.tp-play').addEventListener('click', e => { e.stopPropagation(); A.toggle(); });
-        n.querySelector('.tp-prev').addEventListener('click', () => A.prev());
-        n.querySelector('.tp-next').addEventListener('click', () => A.next());
+        n.querySelector('.tp-label').textContent = label || '';
+        n.querySelector('.tp-name').textContent = p.audioTitle;
+        n.querySelector('.tp-segs').innerHTML = (done ? [1] : A.parts).map(() => '<i><b></b></i>').join('');
+        if (done) {
+          n.querySelectorAll('.tp-segs b').forEach(b => { b.style.width = '100%'; });
+          n.querySelector('.tp-card').addEventListener('click', () => App.emit('ui:replay'));
+        } else n.querySelector('.tp-card').addEventListener('click', () => A.toggle());
         T.syncPlayer();
       },
-      // плеер в плитке повторяет то, что происходит со звуком
+      // плеер в плитке повторяет то, что происходит со звуком; время — всего рассказа, а не части
       syncPlayer() {
         if (type !== 'player' || !face) return;
         const A = App.audio, t = A.time(), d = A.dur();
         face.classList.toggle('playing', A.playing);
         face.querySelectorAll('.tp-segs b').forEach((b, i) => { b.style.width = (i < A.idx ? 100 : i === A.idx ? clamp(t / d * 100, 0, 100) : 0) + '%'; });
-        face.querySelector('.tp-time b').textContent = App.fmt(t);
-        face.querySelector('.tp-time span').textContent = ' / ' + App.fmt(d);
-        face.querySelector('.tp-play').setAttribute('aria-label', A.playing ? 'Пауза' : 'Играть');
+        face.querySelector('.tp-time b').textContent = App.fmt(A.elapsed());
+        face.querySelector('.tp-time span').textContent = ' / ' + App.fmt(A.total());
       },
       setPhoto(src) { if (type === 'player') face.querySelector('.tp-spin').style.backgroundImage = `url('${src}')`; },
       clear() { if (face) { const old = face; old.classList.add('out'); setTimeout(() => old.remove(), 260); } face = null; type = null; }
@@ -242,10 +268,10 @@
     pill(n) { if (pillB.textContent != n) { pillB.textContent = n; pillB.classList.remove('bump'); void pillB.offsetWidth; pillB.classList.add('bump'); } },
     replay: on => q('.w-replay').classList.toggle('off', !on),
     // «Песня в дорогу»: ссылка на YouTube под названием точки
-    // «История в дорогу» длиннее пути: дошли раньше — «Я уже у точки», рассказ встаёт на паузу
-    arrive(n) { const b = q('.w-arrive'); b.classList.toggle('on', !!n); if (n) b.querySelector('span').textContent = `Я уже у точки ${n}`; },
+    // «История в дорогу» длиннее пути: дошли раньше — «Вы уже у точки», рассказ встаёт на паузу
+    arrive(n) { const b = q('.w-arrive'); b.classList.toggle('on', !!n); if (n) b.querySelector('span').textContent = `Вы уже у точки ${n}`; },
     song(x) { const a = q('a.w-song'); a.classList.toggle('on', !!x); if (x) { a.href = x.url; a.querySelector('span').textContent = `${x.title} · ${x.who}`; } },
-    box: { far: { bx: 35, by: 118, size: 320 }, walk: { bx: 182, by: 612, size: 192 } }
+    box: { far: { bx: 35, by: 118, size: 320 }, walk: { bx: 182, by: 532, size: 192 } }
   };
   q('.w-x').addEventListener('click', () => App.emit('ui:x'));
   q('.w-go').addEventListener('click', () => App.emit('ui:go'));

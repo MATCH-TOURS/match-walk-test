@@ -234,7 +234,7 @@
     onOpen() {
       const st = window.Flow.state;
       wasPlaying = A.playing; A.pause();
-      pauseNode.querySelector('.sh-sub').textContent = `Точка ${st.n} из ${D.walk.count}${st.kind === 'story' || st.kind === 'road' ? ' · ' + App.fmt(A.time()) : ''} · место сохранено`;
+      pauseNode.querySelector('.sh-sub').textContent = `Точка ${st.n} из ${D.walk.count}${st.kind === 'story' || st.kind === 'road' ? ' · ' + App.fmt(A.elapsed()) : ''} · место сохранено`;
     },
     onClose(why) { if (why === 'dismiss' && wasPlaying) A.play(); }
   });
@@ -251,88 +251,105 @@
     if (st.kind === 'far' || st.kind === 'near' || (st.kind === 'site' && st.n === 1)) leaveWalk(); else Pause.open();
   });
 
-  // ================================================================ плеер на весь экран + точки прогулки
+  // ================================================================ плеер на весь экран + «Все записи»
+  /* 01.12 (Paper, «Навигация в прогулке», F и F′): диск CD, под ним запись, дорожка по частям и кнопки.
+     Снизу выглядывает лист «Все записи» (тап или свайп вверх) — тогда плеер сжимается над ним.
+     --p: 0 — лист внизу, 1 — лист раскрыт; всё остальное считается от неё в css. */
   const Player = (() => {
-    const node = el(`<div class="player">
-      <div class="pl-hero"><img alt=""><img alt="" class="out"></div>
-      <button class="w-btn pl-x tap" aria-label="Свернуть"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 7L9 12L14 7" fill="none" stroke="#282828" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <div class="pl-chip"></div><div class="pl-name"><b></b><span></span></div>
-      <div class="pl-bar"></div><div class="pl-times"><span>0:00</span><span>0:00</span></div>
-      <div class="pl-ctl"><button class="tap pl-prev" aria-label="Назад">${ICON.prev('#282828', 26, 24)}</button>
-        <button class="tap pl-play" aria-label="Пауза">${ICON.pause('#FFFCF5', 26)}${ICON.play('#FFFCF5', 26)}</button>
-        <button class="tap pl-next" aria-label="Дальше">${ICON.next('#282828', 26, 24)}</button></div>
-      <div class="pl-list"><div class="pl-grab"><i></i></div><div class="pl-lhead"><b>${D.walk.title}</b><span>${D.walk.pts}</span></div><div class="pl-rows"></div></div>
+    const sec = D.points.reduce((s, p) => s + p.total, 0), MIN = Math.round(sec / 60);
+    const SKIP = fwd => `<svg width="30" height="30" viewBox="0 0 30 30"><g fill="none" stroke="#282828" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${fwd ? '<path d="M21.8 7.4A10.5 10.5 0 1 0 25.4 16.5"/><path d="M21.4 2.8l.6 4.8-4.8.6"/>' : '<path d="M8.2 7.4A10.5 10.5 0 1 1 4.6 16.5"/><path d="M8.6 2.8l-.6 4.8 4.8.6"/>'}</g></svg><b>15</b>`;
+    const STEP = fwd => `<svg width="24" height="24" viewBox="0 0 24 24" fill="#282828">${fwd ? '<path d="M4 6.4v11.2c0 .8.9 1.3 1.6.8l8.3-5.6a1 1 0 0 0 0-1.6L5.6 5.6C4.9 5.1 4 5.6 4 6.4z"/><rect x="17.2" y="5" width="2.8" height="14" rx="1"/>' : '<rect x="4" y="5" width="2.8" height="14" rx="1"/><path d="M20 6.4v11.2c0 .8-.9 1.3-1.6.8l-8.3-5.6a1 1 0 0 1 0-1.6l8.3-5.6c.7-.5 1.6 0 1.6.8z"/>'}</svg>`;
+    const node = el(`<div class="player"><div class="pl-main">
+      <button class="pl-grip" aria-label="Свернуть плеер"><i></i></button>
+      <div class="pl-disc"><div class="pl-spin"><img alt=""><img alt="" class="out"></div>
+        <svg class="pl-hub" width="90" height="90" viewBox="-24 -24 48 48"><defs><linearGradient id="hubp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EAD493"/><stop offset=".35" stop-color="#B8924A"/><stop offset=".6" stop-color="#F4E6B8"/><stop offset="1" stop-color="#94743A"/></linearGradient><radialGradient id="hubq" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#F4EFE5"/><stop offset="1" stop-color="#DCD4C4"/></radialGradient></defs>
+          <circle r="21.6" fill="#2A2724"/><circle r="20.8" fill="url(#hubp)"/><circle r="19" fill="none" stroke="#6E5424" stroke-width="1.5" stroke-dasharray=".7 1.1" opacity=".5"/><circle r="17.2" fill="#B5AFA3"/><circle r="16.6" fill="#C9C3B8"/><circle r="13.2" fill="#FFFCF5"/><circle r="11.2" fill="url(#hubq)" stroke="#1C1B192E" stroke-width=".8"/></svg></div>
+      <div class="pl-rec"><div class="pl-cover" style="background-image:url('${D.walk.cover}')"></div><div class="pl-name"><i></i><b></b><span>${D.walk.title}</span></div></div>
+      <div class="pl-prog"><div class="pl-bar"></div><div class="pl-times"><span>0:00</span><span>0:00</span></div></div>
+      <div class="pl-ctl"><button class="tap pl-prev" aria-label="Часть назад">${STEP(false)}</button><button class="tap pl-b15" aria-label="Назад на 15 секунд">${SKIP(false)}</button>
+        <button class="tap pl-play" aria-label="Играть или пауза">${ICON.pause('#FFFCF5', 26)}${ICON.play('#FFFCF5', 26)}</button>
+        <button class="tap pl-f15" aria-label="Вперёд на 15 секунд">${SKIP(true)}</button><button class="tap pl-next" aria-label="Часть вперёд">${STEP(true)}</button></div></div>
+      <div class="pl-list"><div class="pl-head"><div class="pl-grab"><i></i></div><div class="pl-lhead"><b>Все записи</b><span>${D.walk.pts} · ${MIN} мин</span></div></div><div class="pl-rows"></div></div>
     </div>`);
     app.append(node);
     const q = s => node.querySelector(s);
-    const hero = q('.pl-hero'), imgs = [...hero.querySelectorAll('img')], bar = q('.pl-bar'), list = q('.pl-list'), rows = q('.pl-rows');
+    const main = q('.pl-main'), imgs = [...node.querySelectorAll('.pl-spin img')], bar = q('.pl-bar'), list = q('.pl-list'), head = q('.pl-head'), rows = q('.pl-rows');
     let heroI = 0, heroSrc = '', sel = 0, segKey = '';
     const now = () => (A.key && /^p\d+$/.test(A.key) ? +A.key.slice(1) : 0);
     const here = () => { const st = window.Flow.state; return !st || !st.n ? 0 : st.kind === 'to' || st.kind === 'road' ? st.n - 1 : st.n; };
     // «История в дорогу» играет — n точки, к которой идём
     const road = () => { const st = window.Flow.state; return st && st.kind === 'road' && D.roads[st.n] && A.key === D.roads[st.n].key ? st.n : 0; };
 
-    rows.innerHTML = D.points.map(p => `<div class="pl-row tap soft" data-n="${p.n}">
+    rows.innerHTML = D.points.map(p => `<div class="pl-item${p.name.length > 14 ? ' long' : ''}" data-n="${p.n}"><div class="pl-row tap soft">
       <div class="pl-th" ${p.thumb ? `style="background-image:url('${p.thumb}')"` : ''}>${p.thumb ? '' : p.n}<div class="bars"><i></i><i></i><i></i></div></div>
-      <div class="pl-t"><b>${p.n}. ${p.name}</b><span></span></div><div class="pl-d"></div><div class="pl-here">Вы здесь</div>
-      <div class="pl-acts"><button class="a-lead tap" data-nodrag aria-label="Вести сюда"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 1.5L15.5 16L9 12.6L2.5 16Z" fill="#282828" stroke="#282828" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
-      <button class="a-play tap" data-nodrag aria-label="Слушать здесь">${ICON.play('#FFFCF5', 16)}</button></div></div>`).join('');
+      <div class="pl-t"><b>${p.n}. ${p.name}</b><span></span></div><div class="pl-here">Вы здесь</div></div>
+      <div class="pl-acts"><button class="a-lead tap soft" data-nodrag><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 1l5 12-5-3-5 3z" fill="#FFFCF5"/></svg><span>Вести сюда</span></button>
+      <button class="a-play tap soft" data-nodrag><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 1.5l8 4.5-8 4.5z" fill="#282828"/></svg><span>Слушать</span></button></div></div>`).join('');
 
     function setHero(src) {
       if (src === heroSrc) return; heroSrc = src;
       heroI = 1 - heroI; imgs[heroI].src = src; imgs[heroI].classList.remove('out'); imgs[1 - heroI].classList.add('out');
     }
+    const part = () => (A.parts.length > 1 ? ` · часть ${A.idx + 1} из ${A.parts.length}` : '');
     function refresh() {
       const n = now(), h = here(), p = n ? D.point(n) : null, rn = road();
       node.classList.toggle('playing', A.playing);
+      const k = A.key + ':' + A.parts.length;
+      if (k !== segKey) { segKey = k; bar.innerHTML = A.parts.map(x => `<i style="flex:${x.dur} 1 0"><b></b></i>`).join(''); }
       if (rn) {
-        setHero(D.galleries['road' + rn][0].src); q('.pl-chip').textContent = 'В дорогу';
-        q('.pl-name b').textContent = 'История в дорогу';
-        q('.pl-name span').textContent = `По пути к точке ${rn}${A.parts.length > 1 ? ` · часть ${A.idx + 1} из ${A.parts.length}` : ''}`;
-        const k = A.key + ':' + A.parts.length;
-        if (k !== segKey) { segKey = k; bar.innerHTML = A.parts.map(x => `<i style="flex:${x.dur} 1 0"><b></b></i>`).join(''); }
+        setHero(D.galleries['road' + rn][0].src);
+        q('.pl-name i').textContent = `В пути к точке ${rn}${part()}`;
+        q('.pl-name b').textContent = D.roads[rn].title || 'История в дорогу';
       }
       if (p) {
         const g = D.galleries[window.Flow.gal('then', n)], s = W.gallery.key === 'story' + n ? g[W.gallery.index] : g[0];
-        setHero(s.src); q('.pl-chip').textContent = s.chip;
+        setHero((s || g[0]).src);
+        q('.pl-name i').textContent = `Точка ${n} из ${D.walk.count}${part()}`;
         q('.pl-name b').textContent = p.audioTitle;
-        q('.pl-name span').textContent = `${p.n}. ${p.name}${A.parts.length > 1 ? ` · часть ${A.idx + 1} из ${A.parts.length}` : ''}`;
-        const k = A.key + ':' + A.parts.length;
-        if (k !== segKey) { segKey = k; bar.innerHTML = A.parts.map(x => `<i style="flex:${x.dur} 1 0"><b></b></i>`).join(''); }
       }
-      let acc = 0;
       [...rows.children].forEach(r => {
-        const m = +r.dataset.n, pt = D.point(m);
-        if (m > h) acc += pt.step;
-        r.classList.toggle('now', m === n); r.classList.toggle('sel', m === sel);
-        r.querySelector('.pl-here').style.display = m === h ? '' : 'none';
-        r.querySelector('.pl-d').textContent = m > h ? window.Flow.km(acc) : '';
-        r.querySelector('.pl-d').style.display = m === h ? 'none' : '';
-        r.querySelector('.pl-t span').textContent = m === sel && m > h ? `${App.fmt(pt.total)} · ${window.Flow.km(acc)}` : pt.meta;
+        const m = +r.dataset.n;
+        r.classList.toggle('now', m === n); r.classList.toggle('sel', m === sel); r.classList.toggle('here', m === h);
+        if (m !== n) r.querySelector('.pl-t span').textContent = D.point(m).meta;
       });
       tick();
     }
     function tick() {
       if (!node.classList.contains('on')) return;
-      const t = A.time(), d = A.dur() || 1;
+      const t = A.time(), d = A.dur() || 1, e = A.elapsed(), left = Math.max(0, A.total() - e);   // время всего рассказа, не части
       [...bar.children].forEach((s, i) => { s.firstChild.style.width = (i < A.idx ? 100 : i === A.idx ? clamp(t / d * 100, 0, 100) : 0) + '%'; });
-      const sp = q('.pl-times').children; sp[0].textContent = App.fmt(t); sp[1].textContent = App.fmt(A.dur());
+      const sp = q('.pl-times').children; sp[0].textContent = App.fmt(e); sp[1].textContent = '−' + App.fmt(left);
+      const n = now(), r = n && rows.children[n - 1];
+      if (r) { const o = r.querySelector('.pl-t span'), txt = e > 0.5 && left > 0.5 ? `Осталось ${App.fmt(left)}` : D.point(n).meta; if (o.textContent !== txt) o.textContent = txt; }
     }
+    let up = false;
+    const P = v => node.style.setProperty('--p', v);
+    function setUp(v) { up = v; node.classList.toggle('up', v); P(v ? 1 : 0); if (!v) { rows.scrollTop = 0; if (sel) { sel = 0; refresh(); } } }
     function open() {
       if (node.classList.contains('on')) return;
       const st = window.Flow.state;
       if (!now() && !road() && st && st.n) A.load(D.point(here() || st.n).audio);
-      sel = 0; list.classList.remove('up'); rows.scrollTop = 0;
-      refresh();
-      node.classList.add('on'); W.el.classList.add('back'); mark('player', true, close); App.statusLight('player', true);
+      sel = 0; setUp(false); rows.scrollTop = 0;
+      node.classList.add('on'); refresh();
+      W.el.classList.add('back'); mark('player', true, esc);
     }
     function close() {
       if (!node.classList.contains('on')) return;
-      node.classList.remove('on'); node.style.transform = ''; W.el.classList.remove('back'); mark('player', false); App.statusLight('player', false);
+      node.classList.remove('on'); node.style.transform = ''; W.el.classList.remove('back'); mark('player', false);
     }
-    q('.pl-x').addEventListener('click', close);
+    const esc = all => (up && all !== true ? setUp(false) : close());          // Esc: сначала лист, потом плеер
+    q('.pl-grip').addEventListener('click', () => { if (performance.now() - (main._dragged || 0) > 250) close(); });
     q('.pl-prev').addEventListener('click', () => A.prev());
     q('.pl-next').addEventListener('click', () => A.next());
+    // ±15 секунд по всему рассказу: через границу части тоже
+    const jump = d => {
+      if (!A.parts.length) return;
+      let t = clamp(A.elapsed() + d, 0, Math.max(0, A.total() - 1)), i = 0;
+      while (i < A.parts.length - 1 && t >= A.parts[i].dur) { t -= A.parts[i].dur; i++; }
+      if (i === A.idx) A.seek(t); else { const was = A.playing; A.loadPart(i, t); if (was) A.play(); }
+    };
+    q('.pl-b15').addEventListener('click', () => jump(-15));
+    q('.pl-f15').addEventListener('click', () => jump(15));
     q('.pl-play').addEventListener('click', () => {
       const st = window.Flow.state;
       // если рассказ уже доигран или ещё не начат — включаем рассказ этой точки как шаг сценария
@@ -341,46 +358,56 @@
     });
     // перемотка: тянуть по полоске, части — отдельные отрезки
     const seekAt = e => {
-      const r = bar.getBoundingClientRect(), total = A.total(), gaps = 4 * (A.parts.length - 1);
-      let xx = clamp((e.clientX - r.left) / App.scale, 0, 358);
+      const r = bar.getBoundingClientRect(), total = A.total(), gaps = 3 * (A.parts.length - 1);
+      let xx = clamp((e.clientX - r.left) / App.scale, 0, 342);
       for (let i = 0; i < A.parts.length; i++) {
-        const w = (358 - gaps) * A.parts[i].dur / total;
-        if (xx <= w + 2 || i === A.parts.length - 1) {
+        const w = (342 - gaps) * A.parts[i].dur / total;
+        if (xx <= w + 1.5 || i === A.parts.length - 1) {
           const t = clamp(xx / w, 0, 1) * A.parts[i].dur;
           if (i !== A.idx) { const was = A.playing; A.loadPart(i, t); if (was) A.play(); } else A.seek(t);
           return;
         }
-        xx -= w + 4;
+        xx -= w + 3;
       }
     };
     App.drag(bar, { grab() { bar.classList.add('scrub'); }, move(dx, dy, e) { seekAt(e); }, end() { bar.classList.remove('scrub'); }, tap: seekAt });
-    // потянуть фото вниз — свернуть плеер
-    App.drag(hero, { axis: 'y', accept: (dx, dy) => dy > 0, grab() { node.classList.add('drag'); }, move(dx, dy) { node.style.transform = `translateY(${Math.max(0, dy)}px)`; },
-      end(dx, dy, vx, vy) { node.classList.remove('drag'); node.style.transform = ''; if (dy > 120 || vy > 700) close(); } });
-    // список точек: потянуть вверх — все 16
-    let top0 = 562;
-    const setUp = up => { list.classList.toggle('up', up); list.style.top = ''; if (!up) rows.scrollTop = 0; };
-    [q('.pl-grab'), q('.pl-lhead')].forEach(h => {
-      App.drag(h, { axis: 'y', grab() { top0 = list.classList.contains('up') ? 116 : 562; list.classList.add('drag'); },
-        move(dx, dy) { list.style.top = clamp(top0 + dy, 116, 562) + 'px'; },
-        end(dx, dy, vx, vy) { list.classList.remove('drag'); setUp(vy < -300 || (vy < 300 && top0 + dy < 340)); },
-        tap() { setUp(!list.classList.contains('up')); } });
-    });
-    list.addEventListener('wheel', e => {
-      const up = list.classList.contains('up');
+    /* один жест на плеер и на лист: вверх — лист «Все записи» выезжает; вниз — лист уезжает, а если его нет, сворачивается плеер */
+    const H = 336;
+    let p0 = 0, down = false;
+    const pull = {
+      axis: 'y',
+      grab() { p0 = up ? 1 : 0; down = false; node.classList.add('drag'); },
+      move(dx, dy) {
+        down = !p0 && dy > 0 && pull.host === main;
+        if (down) { P(0); node.style.transform = `translateY(${dy}px)`; }
+        else { node.style.transform = ''; P(clamp(p0 - dy / H, 0, 1).toFixed(4)); }
+      },
+      end(dx, dy, vx, vy) {
+        node.classList.remove('drag');
+        if (down) { node.style.transform = ''; if (dy > 120 || vy > 700) close(); else setUp(false); return; }
+        setUp(vy < -300 || (vy < 300 && p0 - dy / H > .5));
+      }
+    };
+    App.drag(main, { ...pull, start: e => { pull.host = main; return !e.target.closest('.pl-bar, .pl-ctl'); } });
+    App.drag(head, { ...pull, start: () => { pull.host = head; }, tap() { setUp(!up); } });
+    node.addEventListener('wheel', e => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       if (!up && e.deltaY > 0) { e.preventDefault(); setUp(true); }
-      else if (up && e.deltaY < 0 && rows.scrollTop <= 0) setUp(false);
+      else if (up && e.deltaY < 0 && (rows.scrollTop <= 0 || !list.contains(e.target))) setUp(false);
     }, { passive: false });
     rows.addEventListener('click', e => {
-      const r = e.target.closest('.pl-row'); if (!r) return;
+      const r = e.target.closest('.pl-item'); if (!r) return;
       const n = +r.dataset.n;
       if (e.target.closest('.a-lead')) { close(); return window.Flow.leadTo(n); }
       if (e.target.closest('.a-play')) { sel = 0; return window.Flow.listen(n); }
+      if (e.target.closest('.pl-acts')) return;
       sel = sel === n ? 0 : n; App.tick(); refresh();
+      // свой скролл: scrollIntoView сдвигал и весь плеер под Dynamic Island. Ждём, пока строка раскроется
+      if (sel) setTimeout(() => { const k = r.offsetTop - rows.offsetTop, over = k + r.offsetHeight + 40 - rows.scrollTop - rows.clientHeight; if (over > 0) rows.scrollTo({ top: rows.scrollTop + over, behavior: 'smooth' }); }, 320);
     });
     ['audio:state', 'audio:part', 'flow:state', 'gallery:change'].forEach(ev => App.on(ev, () => node.classList.contains('on') && refresh()));
     App.on('audio:time', tick);
-    return { open, close };
+    return { open, close, setUp };
   })();
   App.on('ui:pill', () => Player.open());
   App.on('tile:player', () => Player.open());
@@ -398,11 +425,11 @@
     let saved = null;
     function show() {
       const st = window.Flow.state, p = D.point(st.n);
-      saved = { st: { ...st }, part: A.idx, t: A.time() };
+      saved = { st: { ...st }, part: A.idx, t: A.time(), heard: A.elapsed() };
       node.querySelector('.h-top img').src = D.galleries[window.Flow.gal('then', st.n)][0].src;
       node.querySelector('.h-top span').textContent = `Точка ${st.n} из ${D.walk.count} · ${p.name}`;
       [...node.querySelectorAll('.h-segs i')].forEach((s, i) => s.classList.toggle('on', i < st.n));
-      node.querySelector('.h-go span').textContent = st.kind === 'story' || st.kind === 'road' ? `Продолжить с ${App.fmt(saved.t)}` : 'Продолжить';
+      node.querySelector('.h-go span').textContent = st.kind === 'story' || st.kind === 'road' ? `Продолжить с ${App.fmt(saved.heard)}` : 'Продолжить';
       node.classList.add('on'); W.el.classList.add('gone'); mark('home', true, back);
       App.hud('home');
     }

@@ -170,9 +170,11 @@
   A.dur = () => (A.parts[A.idx] ? (A.sim || !isFinite(A.el.duration) || !A.el.duration ? A.parts[A.idx].dur : A.el.duration) : 0);
   A.time = () => (A.sim ? A.simT : A.el.currentTime || 0);
   A.total = () => A.parts.reduce((s, p) => s + p.dur, 0);
+  // сколько прослушано от начала рассказа (26.11: везде время всего рассказа, а не части)
+  A.elapsed = () => A.parts.slice(0, A.idx).reduce((s, p) => s + p.dur, 0) + A.time();
   A.loadPart = (idx, t = 0) => {
-    A.idx = idx; A.sim = false; A.simT = t;
-    A.el.src = A.parts[idx].src;
+    A.idx = idx; A.sim = !A.parts[idx].src; A.simT = t;   // нет файла (песня в дорогу) — время идёт само
+    if (A.sim) { try { A.el.pause(); A.el.removeAttribute('src'); A.el.load(); } catch (_) {} } else A.el.src = A.parts[idx].src;
     if (t) { const set = () => { try { A.el.currentTime = t; } catch (_) {} }; A.el.addEventListener('loadedmetadata', set, { once: true }); }
     App.emit('audio:part', idx);
     App.emit('audio:time');
