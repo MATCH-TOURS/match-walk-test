@@ -26,6 +26,9 @@
   // куда идём — для подписи капсулы «К следующей точке» (Paper 01.12: «Синагога · история», «Зоопарк · с песней», «Герцль · 10 м»)
   const TO = { 2: 'Герцль', 3: 'Ахузат Байт', 4: 'Дом Акивы Вайса', 5: 'Дом Ахад ха-Ама', 6: 'Киоск', 7: 'Дом Иры Ян', 8: 'Синагога',
     9: 'Школа', 10: 'Башня', 11: 'Шенкин', 12: 'Зоопарк', 13: 'Рынок Кармель', 14: 'Дом Люблински', 15: 'Переулки', 16: 'Дом Бялика' };
+  // 01.12: в мини-плеере — короткие имена, длинные обрезались («Большая сина…»); слова те же, что в капсуле
+  const MINI = { 8: TO[8], 15: TO[15] };
+  const miniName = n => MINI[n] || P(n).audioTitle;
   let mode = null;            // что сейчас в мини-плеере: 'ahead' (можно заранее), 'audio' (идёт звук), 'info' (только подпись)
   let guardT = 0, lockT = 0;             // → после шага сценария недоступна 2 с — чтобы двойной тап не проскочил точку
   const P = n => D.point(n);
@@ -62,14 +65,14 @@
     if (!show) return;
     back.classList.toggle('off', k === 'near');
     fwd.classList.remove('off');
-    if (k === 'near') setMini({ mode: 'ahead', cover: thumb(1), title: P(1).audioTitle });
-    else if (k === 'site') setMini({ mode: 'info', cover: thumb(n), title: P(n).audioTitle, sub: lenText(n) });
-    else if (k === 'story') setMini({ mode: 'audio', cover: D.galleries[F().gal('then', n)][0].src, title: P(n).audioTitle });
-    else if (k === 'road') setMini({ mode: 'audio', cover: D.galleries['road' + n][0].src, title: D.roads[n].title || 'История в дорогу' });
+    if (k === 'near') setMini({ mode: 'ahead', cover: thumb(1), title: miniName(1) });
+    else if (k === 'site') setMini({ mode: 'info', cover: thumb(n), title: miniName(n), sub: lenText(n) });
+    else if (k === 'story') setMini({ mode: 'audio', cover: D.galleries[F().gal('then', n)][0].src, title: miniName(n) });
+    else if (k === 'road') setMini({ mode: 'audio', cover: D.galleries['road' + n][0].src, title: D.roads[n].title || 'В дорогу' });
     else if (k === 'to') {
       const song = F().songBefore(n);
       if (song && A.key === 'song' + (n - 1)) setMini({ mode: 'audio', cover: song.cover, title: song.title });
-      else setMini({ mode: 'ahead', cover: thumb(n), title: P(n).audioTitle });
+      else setMini({ mode: 'ahead', cover: thumb(n), title: miniName(n) });
     }
     else if (k === 'done') {
       const cc = q('.wp-cap .wp-cover i'), cb = q('.wp-cap b'), cs = q('.wp-cap span');

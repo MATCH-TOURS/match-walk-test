@@ -253,6 +253,14 @@
     ttlNode = el('<div class="w-ttl-in pre"><h1></h1><p></p></div>');
     ttlNode.querySelector('h1').textContent = h; ttlNode.querySelector('p').textContent = p;
     ttl.append(ttlNode);
+    // 01.12: длинное имя точки на экране прогулки — в одну строку (две строки задевали плитку и карту); мельче 20 не делаем
+    const h1 = ttlNode.querySelector('h1');
+    if (root.dataset.layout === 'walk') {
+      h1.style.cssText = 'white-space:nowrap;width:max-content';
+      const w = h1.offsetWidth; h1.style.cssText = '';
+      const fs = Math.floor(24 * 342 / w * 2) / 2;
+      if (w > 342 && fs >= 20) { h1.style.fontSize = fs + 'px'; h1.style.whiteSpace = 'nowrap'; }
+    }
     void ttlNode.offsetWidth; ttlNode.classList.remove('pre');
   }
 

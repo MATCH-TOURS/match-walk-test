@@ -234,6 +234,9 @@
         } });
         if (!ok) return;
         landed(); await arrive(st);
+      } else if (window.MOBILE && stepped && prev && (prev.kind === 'to' || prev.kind === 'road') && prev.n === n) {
+        // 01.12: на телефоне человек уже пришёл — без показательного пути по карте, сразу точка
+        landed(); App.haptic('arrive'); mm.set({ zone: true, inZone: true, ripple: false, route: null }); await mapTween(key(st), 0.5);
       } else if (stepped && prev && prev.kind === 'to' && prev.n === n) {
         const r = leg(n), s0 = mm.state.route ? mm.state.route.s : 0;
         if (n === 2) {
