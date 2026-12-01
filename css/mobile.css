@@ -76,3 +76,15 @@ html.mobile.wide .ms-b.on i { box-shadow: 0 0 0 3px #2A2825, 0 0 0 5px #F0EADE; 
 
 /* 20.11 Андрей: «фото можно крупнее, есть место до текста сверху» — до старта галерея поднимается к заголовку */
 html.mobile .walk[data-layout="far"] .w-gal { top: 528px; height: 208px; }
+
+/* 01.12 Андрей: полоса под часами не должна быть серой. iOS 26 красит её в цвет закреплённой подложки телефона (theme-color не слушает),
+   поэтому подложка — бумага, как у всех экранов. Карты у верхнего края мягко уходят в эту же бумагу, без шва. */
+html.mobile, html.mobile #phone-pos, html.mobile #phone, html.mobile #screen, html.mobile #splash { background: #F4F0E6; }
+html.mobile.wide { background: #2A2825; }
+html.mobile.wide #phone-pos { background: none; }
+html.mobile:not(.wide):not(.under) .c-map::after, html.mobile:not(.wide):not(.under) .mapfull::after {
+  content: ""; position: absolute; left: 0; right: 0; top: var(--crop, 54px); height: 56px; pointer-events: none;
+  background: linear-gradient(#F4F0E6, #F4F0E6B3 35%, #F4F0E600);
+}
+/* меню карты — поверх растворения */
+html.mobile .mapfull .mf-x, html.mobile .mapfull .mf-card { z-index: 1; }

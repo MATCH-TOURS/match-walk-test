@@ -27,7 +27,13 @@
     // в браузере на компьютере (?m) — экран телефона по центру на тёмном фоне, чтобы были видны его края
     const wide = innerWidth > 600, R = document.documentElement;
     R.classList.toggle('wide', wide);
-    if (!wide) return App.placePhone((innerWidth - 390 * s) / 2, innerHeight - 844 * s, s);
+    if (!wide) {
+      // 01.12: если iOS пускает страницу под часы, экран 844 встаёт целиком; чуть увеличиваем, чтобы сверху не оставалась щель
+      const k0 = innerHeight / 844, k = k0 > s && k0 < s * 1.03 ? k0 : s, y = innerHeight - 844 * k;
+      R.style.setProperty('--crop', (Math.max(0, -y) / k).toFixed(1) + 'px');
+      R.classList.toggle('under', y > -8);                // под часами — сама карта или шторка, полоса не нужна
+      return App.placePhone((innerWidth - 390 * k) / 2, y, k);
+    }
     const k = innerHeight * 0.94 / 844, x = (innerWidth - 390 * k) / 2, y = (innerHeight - 844 * k) / 2;
     [['x', x], ['y', y], ['w', 390 * k], ['h', 844 * k]].forEach(([n, v]) => R.style.setProperty('--app-' + n, v + 'px'));
     return App.placePhone(x, y, k);
