@@ -255,12 +255,17 @@
     ttl.append(ttlNode);
     // 01.12: длинное имя точки на экране прогулки — в одну строку (две строки задевали плитку и карту); мельче 20 не делаем
     const h1 = ttlNode.querySelector('h1');
-    if (root.dataset.layout === 'walk') {
+    const fit = () => {
+      if (root.dataset.layout !== 'walk' || !h1.isConnected) return;
       h1.style.cssText = 'white-space:nowrap;width:max-content';
       const w = h1.offsetWidth; h1.style.cssText = '';
       const fs = Math.floor(24 * 342 / w * 2) / 2;
       if (w > 342 && fs >= 20) { h1.style.fontSize = fs + 'px'; h1.style.whiteSpace = 'nowrap'; }
-    }
+    };
+    fit();
+    // холодный запуск: шрифт ещё не загружен, ширина по запасному неверная — меряем ещё раз, когда загрузится
+    const face = '500 24px "Ferro Grotesk"';
+    if (document.fonts && !document.fonts.check(face, h)) document.fonts.load(face, h).then(fit, () => {});
     void ttlNode.offsetWidth; ttlNode.classList.remove('pre');
   }
 
