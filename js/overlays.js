@@ -256,7 +256,8 @@
      Снизу выглядывает лист «Все записи» (тап или свайп вверх) — тогда плеер сжимается над ним.
      --p: 0 — лист внизу, 1 — лист раскрыт; всё остальное считается от неё в css. */
   const Player = (() => {
-    const sec = D.points.reduce((s, p) => s + p.total, 0), MIN = Math.round(sec / 60);
+    // вместе с историями в дорогу: 55 мин, как в Paper и в финале
+    const sec = D.points.reduce((s, p) => s + p.total, 0) + Object.values(D.roads).reduce((s, r) => s + ((window.AUDIODATA[r.key] || { parts: [] }).parts.reduce((a, x) => a + x.dur, 0)), 0), MIN = Math.round(sec / 60);
     const SKIP = fwd => `<svg width="30" height="30" viewBox="0 0 30 30"><g fill="none" stroke="#282828" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${fwd ? '<path d="M21.8 7.4A10.5 10.5 0 1 0 25.4 16.5"/><path d="M21.4 2.8l.6 4.8-4.8.6"/>' : '<path d="M8.2 7.4A10.5 10.5 0 1 1 4.6 16.5"/><path d="M8.6 2.8l-.6 4.8 4.8.6"/>'}</g></svg><b>15</b>`;
     const STEP = fwd => `<svg width="24" height="24" viewBox="0 0 24 24" fill="#282828">${fwd ? '<path d="M4 6.4v11.2c0 .8.9 1.3 1.6.8l8.3-5.6a1 1 0 0 0 0-1.6L5.6 5.6C4.9 5.1 4 5.6 4 6.4z"/><rect x="17.2" y="5" width="2.8" height="14" rx="1"/>' : '<rect x="4" y="5" width="2.8" height="14" rx="1"/><path d="M20 6.4v11.2c0 .8-.9 1.3-1.6.8l-8.3-5.6a1 1 0 0 1 0-1.6l8.3-5.6c.7-.5 1.6 0 1.6.8z"/>'}</svg>`;
     const node = el(`<div class="player"><div class="pl-main">
