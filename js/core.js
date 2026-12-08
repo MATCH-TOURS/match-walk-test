@@ -196,12 +196,12 @@
   const A = App.audio = { el: new Audio(), key: null, parts: [], idx: 0, playing: false, sim: false, simT: 0, title: '' };
   A.el.preload = 'auto';
   A.dur = () => (A.parts[A.idx] ? (A.sim || !isFinite(A.el.duration) || !A.el.duration ? A.parts[A.idx].dur : A.el.duration) : 0);
-  A.time = () => (A.sim ? A.simT : A.el.currentTime || 0);
+  A.time = () => (A.done ? (A.parts[A.idx] ? A.parts[A.idx].dur : 0) : A.sim ? A.simT : A.el.currentTime || 0);   // done — «Дальше» на рассказе: время стоит в конце записи
   A.total = () => A.parts.reduce((s, p) => s + p.dur, 0);
   // сколько прослушано от начала рассказа (26.11: везде время всего рассказа, а не части)
   A.elapsed = () => A.parts.slice(0, A.idx).reduce((s, p) => s + p.dur, 0) + A.time();
   A.loadPart = (idx, t = 0) => {
-    A.idx = idx; A.sim = !A.parts[idx].src; A.simT = t;   // нет файла (песня в дорогу) — время идёт само
+    A.idx = idx; A.done = false; A.sim = !A.parts[idx].src; A.simT = t;   // нет файла (песня в дорогу) — время идёт само
     if (A.sim) { try { A.el.pause(); A.el.removeAttribute('src'); A.el.load(); } catch (_) {} } else A.el.src = A.parts[idx].src;
     if (t) { const set = () => { try { A.el.currentTime = t; } catch (_) {} }; A.el.addEventListener('loadedmetadata', set, { once: true }); }
     App.emit('audio:part', idx);
@@ -215,6 +215,7 @@
   };
   A.play = () => {
     if (!A.parts.length) return;
+    if (A.done) { A.loadPart(0); }   // после «Дальше» запись начинается заново
     A.playing = true;
     if (!A.sim) { const p = A.el.play(); if (p && p.catch) p.catch(e => { if (!e || e.name !== 'AbortError') A.sim = true; }); }   // AbortError — просто переключили запись, это не ошибка файла
     App.emit('audio:state', true);
@@ -222,6 +223,7 @@
   A.pause = () => { A.playing = false; try { A.el.pause(); } catch (_) {} App.emit('audio:state', false); };
   A.toggle = () => (A.playing ? A.pause() : A.play());
   A.seek = t => {
+    if (A.done) { const last = A.parts.length - 1; A.loadPart(last, t); return; }
     t = clamp(t, 0, Math.max(0, A.dur() - .05));
     if (A.sim) A.simT = t; else { try { A.el.currentTime = t; } catch (_) {} }
     App.emit('audio:time');
@@ -241,7 +243,7 @@
   A.jump = d => A.seekAll(A.elapsed() + d);
   A.progress = () => clamp(A.elapsed() / (A.total() || 1), 0, 1);
   // «Дальше» у ведущего на рассказе: дослушали — рассказ окончен
-  A.finish = () => { if (!A.parts.length) return; A.pause(); A.idx = A.parts.length - 1; App.emit('audio:done'); };
+  A.finish = () => { if (!A.parts.length) return; A.pause(); A.idx = A.parts.length - 1; A.done = true; App.emit('audio:time'); App.emit('audio:done'); };
   A.el.addEventListener('ended', () => A.partEnded());
   A.el.addEventListener('error', () => { if (A.parts.length) A.sim = true; });
   let lastT = performance.now();
