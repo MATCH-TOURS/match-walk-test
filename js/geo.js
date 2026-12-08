@@ -119,7 +119,7 @@
   const wake = async () => { try { if ('wakeLock' in navigator && document.visibilityState === 'visible' && !wl) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); } } catch (_) {} };
   document.addEventListener('visibilitychange', wake);
 
-  // ---- плеер на заблокированном экране: название рассказа, пауза, части
+  // ---- плеер на заблокированном экране: название рассказа, пауза, ±15 секунд
   const ms = navigator.mediaSession;
   function meta() {
     if (!ms || !window.MediaMetadata || !A.key) return;
@@ -131,7 +131,7 @@
   if (ms) {
     const on = (a, f) => { try { ms.setActionHandler(a, f); } catch (_) {} };
     on('play', () => A.play()); on('pause', () => A.pause());
-    on('nexttrack', () => A.next()); on('previoustrack', () => A.prev());
+    on('seekforward', () => A.jump(15)); on('seekbackward', () => A.jump(-15));   // 08.12: частей нет
     App.on('audio:part', meta);
     App.on('audio:state', p => { meta(); try { ms.playbackState = p ? 'playing' : 'paused'; } catch (_) {} });
   }

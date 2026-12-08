@@ -28,7 +28,7 @@
 .tp-label { margin-top: 6px; font: 400 14px/18px "Ferro Grotesk"; color: var(--muted); white-space: nowrap; }
 .t-player .tp-name { margin-top: 1px; font: 500 15px/19px "Ferro Grotesk"; max-width: 136px; }
 .t-player .tp-segs { margin-top: 6px; width: auto; gap: 3px; }
-.t-player .tp-segs i { flex: none; width: 32px; }
+.t-player .tp-segs i { flex: none; width: 36px; }   /* 08.12: одна запись — одна полоска, как в Paper */
 .t-player .tp-time { margin-top: 5px; font: 400 17px/22px "Ferro Grotesk"; }
 .t-player .tp-time b { font-weight: 500; color: var(--ink-strong); }
 .t-player .tp-time em { font-style: normal; font-weight: 500; color: var(--ink-strong); }

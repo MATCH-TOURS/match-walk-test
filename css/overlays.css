@@ -44,6 +44,11 @@
 .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--j-bg); padding: 8px 16px 0; transform: translateY(105%); transition: transform .5s var(--sheet); touch-action: none; }
 .sheet.drag { transition: none; }
 .sheet-wrap.on .sheet { transform: none; }
+@media (prefers-reduced-motion: reduce) {   /* шторки не выезжают, а проявляются */
+  .sheet { transform: none; opacity: 0; transition: opacity .15s ease; }
+  .sheet-wrap.on .sheet { opacity: 1; }
+  .sheet-dim { transition-duration: .15s; }
+}
 .sheet-grab { display: flex; justify-content: center; padding-bottom: 16px; }
 .sheet-grab i { width: 36px; height: 5px; border-radius: 3px; background: var(--line); }
 .sheet h2 { margin: 0; font: 500 24px/28px "Ferro Grotesk"; letter-spacing: .02em; text-transform: uppercase; color: var(--ink-strong); }
@@ -95,7 +100,7 @@
 .pl-prog { position: absolute; left: 24px; top: 520px; width: 342px; transform: translateY(calc(var(--p) * -216px)); }
 .pl-bar { position: relative; height: 6px; display: flex; align-items: center; gap: 3px; cursor: pointer; touch-action: none; }
 .pl-bar::before { content: ""; position: absolute; inset: -14px 0; }   /* зона пальца больше дорожки */
-.pl-bar i { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; transition: height .2s ease; pointer-events: none; }
+.pl-bar i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; transition: height .2s ease; pointer-events: none; }
 .pl-bar.scrub i { height: 9px; border-radius: 5px; }
 .pl-bar b { display: block; height: 100%; width: 0; background: var(--ink-strong); }
 .pl-times { margin-top: 8px; display: flex; justify-content: space-between; font: 400 13px/16px "Ferro Grotesk"; color: var(--muted); font-feature-settings: "tnum"; pointer-events: none; }

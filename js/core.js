@@ -230,12 +230,18 @@
     if (A.idx < A.parts.length - 1) { const was = A.playing; A.loadPart(A.idx + 1); if (was) A.play(); }
     else { A.pause(); App.emit('audio:done'); }
   };
-  // стрелки по правилу из «Навигации»: ⏮ в первые 3 секунды — прошлая часть, позже — к началу; ⏭ — следующая часть
-  A.prev = () => {
-    if (A.time() > 3 || A.idx === 0) return A.seek(0);
-    const was = A.playing; A.loadPart(A.idx - 1); if (was) A.play();
+  /* 08.12: на точке одна запись. Файлы Юли пока лежат кусками — они играют подряд без паузы,
+     а снаружи видна одна запись: одна полоса, общее время, перемотка по всей записи. */
+  A.seekAll = t => {
+    if (!A.parts.length) return;
+    t = clamp(t, 0, Math.max(0, A.total() - 1)); let i = 0;
+    while (i < A.parts.length - 1 && t >= A.parts[i].dur) { t -= A.parts[i].dur; i++; }
+    if (i === A.idx) A.seek(t); else { const was = A.playing; A.loadPart(i, t); if (was) A.play(); }
   };
-  A.next = () => A.partEnded();
+  A.jump = d => A.seekAll(A.elapsed() + d);
+  A.progress = () => clamp(A.elapsed() / (A.total() || 1), 0, 1);
+  // «Дальше» у ведущего на рассказе: дослушали — рассказ окончен
+  A.finish = () => { if (!A.parts.length) return; A.pause(); A.idx = A.parts.length - 1; App.emit('audio:done'); };
   A.el.addEventListener('ended', () => A.partEnded());
   A.el.addEventListener('error', () => { if (A.parts.length) A.sim = true; });
   let lastT = performance.now();

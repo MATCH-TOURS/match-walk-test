@@ -1,0 +1,161 @@
+/* Вход и покупка (07.12). Шторки — «Журнал» из UI: бумага #F4F0E6, заголовки капсом, кнопки-таблетки 52.
+   Жёлтая кнопка — только «Купить». Системные листы Apple и App Store — как в iOS (SF Pro, #F2F2F7). */
+.sheet.ac { padding: 8px 16px 40px; display: flex; flex-direction: column; }
+.ac-grab { align-self: center; width: 36px; height: 5px; border-radius: 3px; background: #28282840; flex: none; }
+.sheet.ac h2 { margin-top: 16px; }
+.ac-sub { margin: 6px 0 0; font: 400 15px/21px "Ferro Grotesk"; color: #464646; text-wrap: pretty; }
+.ac-terms { margin: 16px 0 0; font: 400 13px/18px "Ferro Grotesk"; color: #5A5449; }
+.ac-terms u { text-decoration-thickness: 1px; text-underline-position: from-font; }
+.ac-what { margin-top: 16px; border-top: 1px solid #28282833; border-bottom: 1px solid #28282833; }
+.ac-what[hidden] { display: none; }
+.ac-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.ac-item > i { width: 44px; height: 44px; flex: none; background: #D3C7AD 30% / cover; }
+.ac-item > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ac-item b, .ac-opt b { font: 500 15px/19px "Ferro Grotesk"; letter-spacing: .02em; text-transform: uppercase; color: #282828; }
+.ac-item span, .ac-opt span { font: 400 13px/17px "Ferro Grotesk"; color: #5A5449; }
+.ac-item em, .ac-opt em { font: 500 17px/22px "Ferro Grotesk"; font-style: normal; color: #282828; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* кнопки */
+.ac-ways { display: flex; flex-direction: column; gap: 8px; margin-top: 20px; }
+.ac-btn { position: relative; overflow: hidden; height: 52px; border: 0; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; font: 500 17px/22px "Ferro Grotesk"; cursor: pointer; flex: none; transition: transform .14s var(--ease-out), opacity .2s ease; }
+.ac-btn:active { transform: scale(.98); }
+.ac-btn:disabled { opacity: .6; }
+.ac-btn > * { position: relative; }
+.ac-yellow { margin-top: 20px; background: #F2CF4A; color: #282828; font-variant-numeric: tabular-nums; }
+.ac-black { background: #000; color: #FFF; }
+.ac-dark { background: #282828; color: #F4F0E6; }
+.ac-line { background: transparent; color: #282828; box-shadow: inset 0 0 0 1px #282828; border: 1px solid transparent; }
+.ac-link { padding: 0; border: 0; background: none; font: 400 15px/21px "Ferro Grotesk"; color: #282828; text-decoration: underline 1px; text-underline-offset: 3px; cursor: pointer; }
+/* 14 · варианты */
+.ac-opts { margin-top: 16px; border-top: 1px solid #28282833; display: flex; flex-direction: column; }
+.ac-opt { display: flex; align-items: center; gap: 12px; padding: 12px 0; border: 0; border-bottom: 1px solid #28282833; background: none; text-align: left; cursor: pointer; }
+.ac-opt > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ac-radio { width: 22px; height: 22px; flex: none; border-radius: 11px; box-shadow: inset 0 0 0 1.5px #5A5449; display: flex; align-items: center; justify-content: center; }
+.ac-radio::after { content: ""; width: 12px; height: 12px; border-radius: 6px; background: #282828; transform: scale(0.4); opacity: 0; transition: transform .25s var(--spring), opacity .15s ease-out; }
+.ac-opt.on .ac-radio { box-shadow: inset 0 0 0 1.5px #282828; }
+.ac-opt.on .ac-radio::after { transform: none; opacity: 1; }
+.ac-th { width: 44px; height: 44px; flex: none; background: #D3C7AD 30% / cover; }
+.ac-x5 { background: none; box-shadow: inset 0 0 0 1px #282828; display: flex; align-items: center; justify-content: center; font: 500 22px/24px "Ferro Grotesk"; font-style: normal; color: #282828; }
+.ac-choice h2, .ac-choice .ac-sub { transition: opacity .2s ease; }
+/* 13а · поле почты */
+.ac-field { display: flex; flex-direction: column; gap: 4px; margin-top: 20px; padding: 10px 0; border-bottom: 1px solid #282828; }
+.ac-field span { font: 500 13px/16px "Ferro Grotesk"; letter-spacing: .08em; text-transform: uppercase; color: #5A5449; }
+.ac-field input { padding: 0; border: 0; outline: 0; background: none; font: 400 17px/24px "Ferro Grotesk"; color: #282828; caret-color: #282828; width: 100%; }
+.ac-field.bad { border-bottom-color: #B3261E; animation: ac-shake .32s var(--ease-out); }
+@keyframes ac-shake { 25% { transform: translateX(-5px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
+.ac-mail .ac-btn { margin-top: 20px; }
+/* 13б · код */
+.ac-code { position: relative; display: flex; gap: 8px; margin-top: 20px; cursor: text; }
+.ac-code input { position: absolute; inset: 0; opacity: 0; font-size: 16px; caret-color: transparent; }
+.ac-code i { flex: 1; height: 60px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid #28282833; font: 500 28px/32px "Ferro Grotesk"; font-style: normal; color: #282828; font-variant-numeric: tabular-nums; }
+.ac-code i.fill { border-bottom-color: #282828; animation: ac-digit .22s var(--ease-out); }
+.ac-code i.cur { border-bottom: 2px solid #282828; }
+.ac-code i.cur::after { content: ""; width: 2px; height: 30px; border-radius: 1px; background: #282828; animation: ac-caret 1s steps(1) infinite; }
+@keyframes ac-digit { from { opacity: 0; transform: translateY(6px); } }
+@keyframes ac-caret { 50% { opacity: 0; } }
+.ac-again { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; font: 400 15px/21px "Ferro Grotesk"; color: #5A5449; font-variant-numeric: tabular-nums; }
+/* 16 · спасибо за покупку (07.12: шторка снизу, как в Paper) */
+.sheet.ac.ac-done { position: absolute; padding: 8px 20px 34px; border-radius: 28px 28px 0 0; box-shadow: 0 -8px 30px #28282833; }
+.ac-done .ac-grab { margin-bottom: 9px; }
+.ac-hero { position: relative; height: 150px; flex: none; border-radius: 16px; background: #D3C7AD 50% 40% / cover; }
+.ac-ok { position: absolute; left: 12px; bottom: 12px; width: 36px; height: 36px; border-radius: 18px; background: #F4F0E6; box-shadow: 0 0 0 1px #282828; display: flex; align-items: center; justify-content: center; }
+.ac-x { position: absolute; right: 32px; top: 37px; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 18px; background: #F4F0E6; box-shadow: 0 0 0 1px #282828; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.sheet.ac.ac-done h2 { margin-top: 18px; }
+.ac-done .ac-sub { margin-top: 8px; }
+.ac-where { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.ac-mseg { flex: none; display: flex; padding: 3px; border-radius: 999px; background: #F4F0E6; box-shadow: 0 0 0 1px #282828; }
+.ac-mseg b, .ac-mseg span { height: 30px; padding: 0 12px; border-radius: 999px; display: flex; align-items: center; font: 500 13px/16px "Ferro Grotesk"; color: #282828; white-space: nowrap; }
+.ac-mseg b { background: #282828; color: #FFFCF5; }
+.ac-where small { flex: 1; min-width: 0; font: 400 13px/17px "Ferro Grotesk"; color: #5A5449; }
+.ac-done.sheet .ac-ok svg { transform: scale(.5); opacity: 0; transition: transform .5s var(--spring) .35s, opacity .2s ease-out .35s; }
+.sheet-wrap.on .ac-done .ac-ok svg { transform: none; opacity: 1; }
+.ac-done .ac-ways { margin-top: 20px; }
+.ac-bar { position: absolute !important; inset: 0; background: #2828281A; transform: scaleX(0); transform-origin: 0 50%; transition: transform .1s linear; }
+.ac-dl.ok .ac-bar { opacity: 0; transition: opacity .3s ease; }
+.ac-dl span { font-variant-numeric: tabular-nums; }
+/* системные листы iOS (Apple, App Store) */
+.sheet-wrap.ac-ioswrap { z-index: 8; }
+.sheet-wrap.ac-ioswrap .sheet-dim { background: #00000040; }
+.sheet.ac.ios { left: 8px; right: 8px; bottom: 8px; padding: 14px 16px 28px; border-radius: 44px; background: #F2F2F7; box-shadow: 0 10px 40px #0000001F; transform: translateY(calc(100% + 16px)); font-family: -apple-system, "SF Pro Text", system-ui, sans-serif; color: #000; }
+.sheet-wrap.on .sheet.ac.ios { transform: none; }
+.io-head { position: relative; height: 44px; display: flex; align-items: center; justify-content: center; flex: none; }
+.io-head b { font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -.02em; }
+.io-x { position: absolute; left: 0; top: 0; width: 44px; height: 44px; border: 0; border-radius: 999px; background: #E3E3E8; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.io-hero { margin-top: 10px; padding: 0 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.io-hero h3 { margin: 0; font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -.02em; text-wrap: balance; }
+.io-hero p { margin: 0; font-size: 15px; line-height: 20px; color: #3C3C4399; }
+.io-group { background: #FFF; border-radius: 26px; padding: 0 16px; }
+.io-row1 { margin-top: 20px; height: 52px; display: flex; align-items: center; justify-content: space-between; font-size: 17px; line-height: 22px; }
+.io-row1 span, .io-kv span { color: #3C3C4399; }
+.io-row1 b, .io-kv b { font-weight: 400; }
+.io-list { margin-top: 12px; display: flex; flex-direction: column; }
+.io-opt { height: 62px; display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; text-align: left; font: inherit; color: #000; cursor: pointer; }
+.io-opt + .io-opt { box-shadow: inset 0 .5px 0 #3C3C434A; }
+.io-opt div { flex: 1; display: flex; flex-direction: column; gap: 1px; }
+.io-opt b { font-size: 17px; line-height: 22px; font-weight: 400; }
+.io-opt span { font-size: 15px; line-height: 20px; color: #3C3C4399; }
+.io-opt svg { flex: none; opacity: 0; transition: opacity .15s ease-out; }
+.io-opt.on svg { opacity: 1; }
+.io-btn { margin-top: 24px; height: 52px; border: 0; border-radius: 999px; background: #007AFF; color: #FFF; font: 600 17px/22px -apple-system, "SF Pro Text", system-ui, sans-serif; display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none; transition: transform .14s var(--ease-out); }
+.io-btn:active { transform: scale(.98); }
+.io-buy { margin-top: 14px; padding: 0 4px; display: flex; align-items: center; gap: 14px; }
+.io-buy > i { width: 64px; height: 64px; flex: none; border-radius: 15px; background: url(../assets/img/acc/app-icon.png) 50% / 100% 100%; box-shadow: 0 0 0 .5px #0000001A; }
+.io-buy > div { display: flex; flex-direction: column; gap: 2px; }
+.io-buy b { font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -.02em; }
+.io-buy span { font-size: 15px; line-height: 20px; color: #3C3C4399; }
+.io-buy small { font-size: 13px; line-height: 18px; color: #3C3C4399; }
+.ac-store .io-list { margin-top: 20px; }
+.io-kv { height: 52px; display: flex; align-items: center; justify-content: space-between; font-size: 17px; line-height: 22px; }
+.io-kv + .io-kv { box-shadow: inset 0 .5px 0 #3C3C434A; }
+.io-kv .io-acc { font-size: 15px; line-height: 20px; }
+.io-kv .io-price { font-weight: 600; font-variant-numeric: tabular-nums; }
+.io-confirm { margin-top: 28px; display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 15px; line-height: 20px; }
+.io-cf-ic { position: relative; width: 44px; height: 44px; }
+.io-cf-ic > svg { position: absolute; inset: 0; transition: opacity .2s ease-out, transform .3s var(--ease-out); }
+.io-wait { color: #007AFF; width: 30px; height: 30px; inset: 7px !important; opacity: 0; }
+.io-done { opacity: 0; transform: scale(.8); }
+.io-done path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .35s var(--ease-out) .1s; }
+.ac-store.wait .io-phone, .ac-store.done .io-phone { opacity: 0; transform: scale(.8); }
+.ac-store.wait .io-wait { opacity: 1; }
+.ac-store.done .io-done { opacity: 1; transform: none; }
+.ac-store.done .io-done path { stroke-dashoffset: 0; }
+.ac-spin { animation: ac-spin .8s linear infinite; }
+@keyframes ac-spin { to { transform: rotate(360deg); } }
+.io-btn.wait { color: #FFF; }
+/* «Нажмите дважды» у боковой кнопки (справа, у края экрана) */
+.ac-side { position: absolute; right: 0; top: 168px; z-index: 9; height: 88px; display: flex; align-items: center; gap: 10px; padding: 0 0 0 14px; border: 0; border-radius: 18px 0 0 18px; background: #1C1B19E6; color: #FFF; font: 600 15px/18px -apple-system, "SF Pro Text", system-ui, sans-serif; text-align: right; cursor: pointer; opacity: 0; transform: translateX(16px); pointer-events: none; transition: opacity .25s ease-out, transform .45s var(--ease-out); }
+.ac-side.on { opacity: 1; transform: none; pointer-events: auto; transition-delay: .35s; }
+.ac-side i { width: 6px; height: 72px; border-radius: 3px 0 0 3px; background: #FFF; }
+.ac-side.on i { animation: ac-side 1.2s ease-in-out infinite; }
+@keyframes ac-side { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+/* 17 · карта после покупки */
+.c-prof.ac-ava { background: #D9D0BE url(../assets/img/acc/avatar.jpg) 50% 32% / 160% no-repeat; }
+.c-prof svg { transition: opacity .25s ease; }
+.c-prof.ac-ava svg { opacity: 0; }
+.c-style { display: none; }                               /* 06.12: стиль ушёл в настройки (кружки справа от телефона у ведущего) */
+.c-layers { right: auto; left: 278px; top: 60px; }        /* слои — слева от профиля, как в Paper */
+.ac-chips { position: absolute; left: 16px; top: 116px; display: flex; gap: 8px; z-index: 3; }
+.ac-chip { height: 36px; display: flex; align-items: center; gap: 6px; padding: 0 14px; border: 0; border-radius: 999px; background: #F4F0E6; color: #282828; box-shadow: 0 0 0 1px #282828, 0 4px 12px #2828281A; font: 500 14px/18px "Ferro Grotesk"; white-space: nowrap; cursor: pointer; opacity: 0; transform: translateY(-8px); transition: opacity .3s ease-out, transform .45s var(--ease-out), background-color .2s ease, color .2s ease; }
+.ac-chip + .ac-chip { padding-left: 12px; transition-delay: .06s; }
+.cat.ac-chips-in .ac-chip { opacity: 1; transform: none; }
+.ac-chip.on { background: #282828; color: #F4F0E6; }
+.cat.list .ac-chips, .cat[data-sheet="full"] .ac-chips { opacity: 0; pointer-events: none; }
+.ac-pinok { position: absolute; left: 90px; top: -7px; width: 20px; height: 20px; border-radius: 999px; background: #282828; box-shadow: 0 0 0 1.5px #FFFCF5; display: flex; align-items: center; justify-content: center; animation: ac-pop .55s var(--spring) .25s both; }
+@keyframes ac-pop { from { transform: scale(.4); opacity: 0; } }
+.c-pin { transition: opacity .3s ease; }
+.c-pin.ac-hide { opacity: 0; pointer-events: none; }
+.cat.ac-nogeo .c-you { display: none; }
+/* «Мои»: точки интереса чужих прогулок приглушены */
+.c-poi, .c-head { transition: opacity .3s ease; }
+.cat.ac-mine .c-poi, .cat.ac-mine .c-head { opacity: .3; pointer-events: none; }
+/* шаги входа сменяются под одним затемнением */
+.sheet-wrap.ac-keepdim .sheet-dim { opacity: 1; }
+.sheet-wrap.ac-instdim .sheet-dim { transition: none; }
+/* 13б · неверный код */
+.ac-err { margin: 12px 0 0; min-height: 0; font: 400 15px/21px "Ferro Grotesk"; color: #8F1C14; display: none; }
+.ac-code-sh.bad .ac-err, .sheet.bad .ac-err { display: block; }
+.sheet.bad .ac-code i { border-bottom-color: #B3261E; }
+.ac-code.shake { animation: ac-shake .32s var(--ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  .ac-field.bad, .ac-code i.fill, .ac-pinok, .ac-side.on i, .ac-code.shake, .ac-code i.cur::after, .ac-code i.cur { animation: none; }
+  .ac-chip, .ac-side, .ac-done .ac-ok svg { transform: none !important; }
+}

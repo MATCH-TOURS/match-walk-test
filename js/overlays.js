@@ -252,30 +252,29 @@
   });
 
   // ================================================================ плеер на весь экран + «Все записи»
-  /* 01.12 (Paper, «Навигация в прогулке», F и F′): диск CD, под ним запись, дорожка по частям и кнопки.
+  /* 01.12 (Paper, «Навигация в прогулке», F и F′): диск CD, под ним запись, дорожка и кнопки (08.12: одна запись на точку — без частей).
      Снизу выглядывает лист «Все записи» (тап или свайп вверх) — тогда плеер сжимается над ним.
      --p: 0 — лист внизу, 1 — лист раскрыт; всё остальное считается от неё в css. */
   const Player = (() => {
     // вместе с историями в дорогу: 55 мин, как в Paper и в финале
     const sec = D.points.reduce((s, p) => s + p.total, 0) + Object.values(D.roads).reduce((s, r) => s + ((window.AUDIODATA[r.key] || { parts: [] }).parts.reduce((a, x) => a + x.dur, 0)), 0), MIN = Math.round(sec / 60);
     const SKIP = fwd => `<svg width="30" height="30" viewBox="0 0 30 30"><g fill="none" stroke="#282828" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${fwd ? '<path d="M21.8 7.4A10.5 10.5 0 1 0 25.4 16.5"/><path d="M21.4 2.8l.6 4.8-4.8.6"/>' : '<path d="M8.2 7.4A10.5 10.5 0 1 1 4.6 16.5"/><path d="M8.6 2.8l-.6 4.8 4.8.6"/>'}</g></svg><b>15</b>`;
-    const STEP = fwd => `<svg width="24" height="24" viewBox="0 0 24 24" fill="#282828">${fwd ? '<path d="M4 6.4v11.2c0 .8.9 1.3 1.6.8l8.3-5.6a1 1 0 0 0 0-1.6L5.6 5.6C4.9 5.1 4 5.6 4 6.4z"/><rect x="17.2" y="5" width="2.8" height="14" rx="1"/>' : '<rect x="4" y="5" width="2.8" height="14" rx="1"/><path d="M20 6.4v11.2c0 .8-.9 1.3-1.6.8l-8.3-5.6a1 1 0 0 1 0-1.6l8.3-5.6c.7-.5 1.6 0 1.6.8z"/>'}</svg>`;
     const node = el(`<div class="player"><div class="pl-main">
       <button class="pl-grip" aria-label="Свернуть плеер"><i></i></button>
       <div class="pl-disc"><div class="pl-spin"><img alt=""><img alt="" class="out"></div>
         <svg class="pl-hub" width="90" height="90" viewBox="-24 -24 48 48"><defs><linearGradient id="hubp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EAD493"/><stop offset=".35" stop-color="#B8924A"/><stop offset=".6" stop-color="#F4E6B8"/><stop offset="1" stop-color="#94743A"/></linearGradient><radialGradient id="hubq" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#F4EFE5"/><stop offset="1" stop-color="#DCD4C4"/></radialGradient></defs>
           <circle r="21.6" fill="#2A2724"/><circle r="20.8" fill="url(#hubp)"/><circle r="19" fill="none" stroke="#6E5424" stroke-width="1.5" stroke-dasharray=".7 1.1" opacity=".5"/><circle r="17.2" fill="#B5AFA3"/><circle r="16.6" fill="#C9C3B8"/><circle r="13.2" fill="#FFFCF5"/><circle r="11.2" fill="url(#hubq)" stroke="#1C1B192E" stroke-width=".8"/></svg></div>
       <div class="pl-rec"><div class="pl-cover" style="background-image:url('${D.walk.cover}')"></div><div class="pl-name"><i></i><b></b><span>${D.walk.title}</span></div></div>
-      <div class="pl-prog"><div class="pl-bar"></div><div class="pl-times"><span>0:00</span><span>0:00</span></div></div>
-      <div class="pl-ctl"><button class="tap pl-prev" aria-label="Часть назад">${STEP(false)}</button><button class="tap pl-b15" aria-label="Назад на 15 секунд">${SKIP(false)}</button>
+      <div class="pl-prog"><div class="pl-bar"><i><b></b></i></div><div class="pl-times"><span>0:00</span><span>0:00</span></div></div>
+      <div class="pl-ctl"><button class="tap pl-b15" aria-label="Назад на 15 секунд">${SKIP(false)}</button>
         <button class="tap pl-play" aria-label="Играть или пауза">${ICON.pause('#FFFCF5', 26)}${ICON.play('#FFFCF5', 26)}</button>
-        <button class="tap pl-f15" aria-label="Вперёд на 15 секунд">${SKIP(true)}</button><button class="tap pl-next" aria-label="Часть вперёд">${STEP(true)}</button></div></div>
+        <button class="tap pl-f15" aria-label="Вперёд на 15 секунд">${SKIP(true)}</button></div></div>
       <div class="pl-list"><div class="pl-head"><div class="pl-grab"><i></i></div><div class="pl-lhead"><b>Все записи</b><span>${D.walk.pts} · ${MIN} мин</span></div></div><div class="pl-rows"></div></div>
     </div>`);
     app.append(node);
     const q = s => node.querySelector(s);
     const main = q('.pl-main'), imgs = [...node.querySelectorAll('.pl-spin img')], bar = q('.pl-bar'), list = q('.pl-list'), head = q('.pl-head'), rows = q('.pl-rows');
-    let heroI = 0, heroSrc = '', sel = 0, segKey = '';
+    let heroI = 0, heroSrc = '', sel = 0;
     const now = () => (A.key && /^p\d+$/.test(A.key) ? +A.key.slice(1) : 0);
     const here = () => { const st = window.Flow.state; return !st || !st.n ? 0 : st.kind === 'to' || st.kind === 'road' ? st.n - 1 : st.n; };
     // «История в дорогу» играет — n точки, к которой идём
@@ -291,21 +290,18 @@
       if (src === heroSrc) return; heroSrc = src;
       heroI = 1 - heroI; imgs[heroI].src = src; imgs[heroI].classList.remove('out'); imgs[1 - heroI].classList.add('out');
     }
-    const part = () => (A.parts.length > 1 ? ` · часть ${A.idx + 1} из ${A.parts.length}` : '');
     function refresh() {
       const n = now(), h = here(), p = n ? D.point(n) : null, rn = road();
       node.classList.toggle('playing', A.playing);
-      const k = A.key + ':' + A.parts.length;
-      if (k !== segKey) { segKey = k; bar.innerHTML = A.parts.map(x => `<i style="flex:${x.dur} 1 0"><b></b></i>`).join(''); }
       if (rn) {
         setHero(D.galleries['road' + rn][0].src);
-        q('.pl-name i').textContent = `В пути к точке ${rn}${part()}`;
+        q('.pl-name i').textContent = `В пути к точке ${rn}`;
         q('.pl-name b').textContent = D.roads[rn].title || 'История в дорогу';
       }
       if (p) {
         const g = D.galleries[window.Flow.gal('then', n)], s = W.gallery.key === 'story' + n ? g[W.gallery.index] : g[0];
         setHero((s || g[0]).src);
-        q('.pl-name i').textContent = `Точка ${n} из ${D.walk.count}${part()}`;
+        q('.pl-name i').textContent = `Точка ${n} из ${D.walk.count}`;
         q('.pl-name b').textContent = p.audioTitle;
       }
       [...rows.children].forEach(r => {
@@ -317,8 +313,8 @@
     }
     function tick() {
       if (!node.classList.contains('on')) return;
-      const t = A.time(), d = A.dur() || 1, e = A.elapsed(), left = Math.max(0, A.total() - e);   // время всего рассказа, не части
-      [...bar.children].forEach((s, i) => { s.firstChild.style.width = (i < A.idx ? 100 : i === A.idx ? clamp(t / d * 100, 0, 100) : 0) + '%'; });
+      const e = A.elapsed(), left = Math.max(0, A.total() - e);   // одна запись на точку: одна полоса и общее время
+      bar.firstChild.firstChild.style.width = A.progress() * 100 + '%';
       const sp = q('.pl-times').children; sp[0].textContent = App.fmt(e); sp[1].textContent = '−' + App.fmt(left);
       const n = now(), r = n && rows.children[n - 1];
       if (r) { const o = r.querySelector('.pl-t span'), txt = e > 0.5 && left > 0.5 ? `Осталось ${App.fmt(left)}` : D.point(n).meta; if (o.textContent !== txt) o.textContent = txt; }
@@ -342,17 +338,9 @@
     }
     const esc = all => (up && all !== true ? setUp(false) : close());          // Esc: сначала лист, потом плеер
     q('.pl-grip').addEventListener('click', () => { if (performance.now() - (main._dragged || 0) > 250) close(); });
-    q('.pl-prev').addEventListener('click', () => A.prev());
-    q('.pl-next').addEventListener('click', () => A.next());
-    // ±15 секунд по всему рассказу: через границу части тоже
-    const jump = d => {
-      if (!A.parts.length) return;
-      let t = clamp(A.elapsed() + d, 0, Math.max(0, A.total() - 1)), i = 0;
-      while (i < A.parts.length - 1 && t >= A.parts[i].dur) { t -= A.parts[i].dur; i++; }
-      if (i === A.idx) A.seek(t); else { const was = A.playing; A.loadPart(i, t); if (was) A.play(); }
-    };
-    q('.pl-b15').addEventListener('click', () => jump(-15));
-    q('.pl-f15').addEventListener('click', () => jump(15));
+    // ±15 секунд по всей записи
+    q('.pl-b15').addEventListener('click', () => A.jump(-15));
+    q('.pl-f15').addEventListener('click', () => A.jump(15));
     q('.pl-play').addEventListener('click', () => {
       const st = window.Flow.state;
       if (!A.playing && st && st.kind !== 'story' && st.kind !== 'road' && now()) return playPoint(now());
@@ -369,19 +357,10 @@
       if (st && st.kind === 'story' && st.n === n && A.key === p.audio) { if (!A.playing) A.play(); return; }
       window.Flow.listen(n);
     }
-    // перемотка: тянуть по полоске, части — отдельные отрезки
+    // перемотка: тянуть по полоске — по всей записи
     const seekAt = e => {
-      const r = bar.getBoundingClientRect(), total = A.total(), gaps = 3 * (A.parts.length - 1);
-      let xx = clamp((e.clientX - r.left) / App.scale, 0, 342);
-      for (let i = 0; i < A.parts.length; i++) {
-        const w = (342 - gaps) * A.parts[i].dur / total;
-        if (xx <= w + 1.5 || i === A.parts.length - 1) {
-          const t = clamp(xx / w, 0, 1) * A.parts[i].dur;
-          if (i !== A.idx) { const was = A.playing; A.loadPart(i, t); if (was) A.play(); } else A.seek(t);
-          return;
-        }
-        xx -= w + 3;
-      }
+      const r = bar.getBoundingClientRect();
+      A.seekAll(clamp((e.clientX - r.left) / App.scale / 342, 0, 1) * A.total());
     };
     App.drag(bar, { grab() { bar.classList.add('scrub'); }, move(dx, dy, e) { seekAt(e); }, end() { bar.classList.remove('scrub'); }, tap: seekAt });
     /* один жест на плеер и на лист: вверх — лист «Все записи» выезжает; вниз — лист уезжает, а если его нет, сворачивается плеер */

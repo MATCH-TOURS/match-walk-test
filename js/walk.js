@@ -203,7 +203,7 @@
         face.querySelector('.t-txt span').textContent = p.name;
       },
       /* Диск-CD (26.11, Paper «Плитка · Пластинка»): светлая карточка, диск с фото уходит за верхний край,
-         под ним — подпись, название, прогресс по частям и время всего рассказа. Тап по диску — пауза / продолжить.
+         под ним — подпись, название, одна полоска прогресса и время всей записи. Тап по диску — пауза / продолжить.
          o = { label, name, photo, done } ; done — «Прослушано»: вместо времени «↺ Ещё раз» */
       player(p, photo, label, done) {
         const A = App.audio;
@@ -220,7 +220,7 @@
         </div>`));
         n.querySelector('.tp-label').textContent = label || '';
         n.querySelector('.tp-name').textContent = p.audioTitle;
-        n.querySelector('.tp-segs').innerHTML = (done ? [1] : A.parts).map(() => '<i><b></b></i>').join('');
+        n.querySelector('.tp-segs').innerHTML = '<i><b></b></i>';
         if (done) {
           n.querySelectorAll('.tp-segs b').forEach(b => { b.style.width = '100%'; });
           n.querySelector('.tp-card').addEventListener('click', () => App.emit('ui:replay'));
@@ -230,9 +230,9 @@
       // плеер в плитке повторяет то, что происходит со звуком; время — всего рассказа, а не части
       syncPlayer() {
         if (type !== 'player' || !face) return;
-        const A = App.audio, t = A.time(), d = A.dur();
+        const A = App.audio;
         face.classList.toggle('playing', A.playing);
-        face.querySelectorAll('.tp-segs b').forEach((b, i) => { b.style.width = (i < A.idx ? 100 : i === A.idx ? clamp(t / d * 100, 0, 100) : 0) + '%'; });
+        face.querySelector('.tp-segs b').style.width = A.progress() * 100 + '%';
         face.querySelector('.tp-time b').textContent = App.fmt(A.elapsed());
         face.querySelector('.tp-time span').textContent = ' / ' + App.fmt(A.total());
       },

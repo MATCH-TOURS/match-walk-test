@@ -12,6 +12,13 @@
   const pinSvg = (w, h, outline, star) => `<svg width="${w}" height="${h}" viewBox="0 0 262.74 338.97"${star ? ' style="overflow:visible"' : ''}>${outline ? `<path d="${PIN}" fill="#FFFCF5" stroke="#FFFCF5" stroke-width="30" stroke-linejoin="round"/>` : ''}<path d="${PIN_N}" fill="#282828"/>${star ? `<g class="pin-star" transform="translate(250 22)"><path d="${STAR}" fill="#FFFCF5" stroke="#FFFCF5" stroke-width="34" stroke-linejoin="round"/><path d="${STAR}" fill="#F2CF4A" stroke="#282828" stroke-width="10" stroke-linejoin="round"/></g>` : ''}</svg>`;
   const PRICE = '100 ₪';
   const J = 'assets/img/j/';
+  const GIFT_IMG = 'assets/img/ahuzat-tint.jpg';
+  // 08.12 Андрей: подарок — «счастливый билет» (Paper, «Путь» 1, 5, 17, 18): вырезы на углах, корешок справа с перфорацией точками и штрихкодом.
+  // Один и тот же билет на карте (с тенью), в списке и в «Моё». Стрелки «Скрыть» нет — как скрывать подарок, ещё решаем.
+  const TICKET_PATH = 'M10 0.5H288A6 6 0 0 0 300 0.5H348A9.5 9.5 0 0 0 357.5 10V94A9.5 9.5 0 0 0 348 103.5H300A6 6 0 0 0 288 103.5H10A9.5 9.5 0 0 0 0.5 94V10A9.5 9.5 0 0 0 10 0.5Z';
+  const ticket = () => `<div class="g-tk"><svg class="g-paper" width="358" height="104" viewBox="0 0 358 104"><path d="${TICKET_PATH}" fill="#FFFCF5" stroke="#282828" stroke-width="1"/>${[...Array(12)].map((_, k) => `<circle cx="294" cy="${13 + k * 7}" r="1.3" fill="#282828" fill-opacity=".5"/>`).join('')}</svg>`
+    + `<div class="g-ph" style="background-image:url(${GIFT_IMG})"></div><div class="g-tx"><small>Подарок от Юли и Полины</small><b>История о том, как рождался Тель\u2011Авив</b></div>`
+    + `<svg class="g-bc" width="28" height="80" viewBox="0 0 28 80" aria-hidden="true"><rect x="0" y="0.0" width="28" height="3" fill="#282828"/><rect x="0" y="5.0" width="28" height="1.5" fill="#282828"/><rect x="0" y="7.5" width="28" height="2" fill="#282828"/><rect x="0" y="11.0" width="28" height="1" fill="#282828"/><rect x="0" y="13.5" width="28" height="1" fill="#282828"/><rect x="0" y="16.5" width="28" height="2" fill="#282828"/><rect x="0" y="20.0" width="28" height="2" fill="#282828"/><rect x="0" y="23.0" width="28" height="3" fill="#282828"/><rect x="0" y="27.5" width="28" height="1" fill="#282828"/><rect x="0" y="30.0" width="28" height="2" fill="#282828"/><rect x="0" y="34.0" width="28" height="1" fill="#282828"/><rect x="0" y="37.5" width="28" height="1" fill="#282828"/><rect x="0" y="39.5" width="28" height="1" fill="#282828"/><rect x="0" y="43.0" width="28" height="1" fill="#282828"/><rect x="0" y="45.5" width="28" height="1" fill="#282828"/><rect x="0" y="47.5" width="28" height="1" fill="#282828"/><rect x="0" y="50.0" width="28" height="1" fill="#282828"/><rect x="0" y="52.5" width="28" height="1.5" fill="#282828"/><rect x="0" y="56.0" width="28" height="1" fill="#282828"/><rect x="0" y="58.5" width="28" height="1" fill="#282828"/><rect x="0" y="61.0" width="28" height="2" fill="#282828"/><rect x="0" y="65.0" width="28" height="1" fill="#282828"/><rect x="0" y="68.0" width="28" height="2" fill="#282828"/><rect x="0" y="71.5" width="28" height="1" fill="#282828"/><rect x="0" y="74.5" width="28" height="1" fill="#282828"/><rect x="0" y="77.5" width="28" height="1.5" fill="#282828"/></svg></div>`;
   const WALKS = [
     { id: '100 лет назад', title: D.walk.title, sub: `${D.walk.pts} · ${D.walk.km} км`, dur: D.walk.dur, real: true, img: J + 'cover-sq.jpg' },
     { id: 'Белый город', title: 'Белый город', sub: 'Рождение главного бренда', dur: '1,5 часа', img: J + 'white-city.jpg' },
@@ -152,12 +159,13 @@
         ? `<div class="c-head" data-p="${i}" style="left:${o.p.x}px;top:${o.p.y}px"><s></s><div class="h-fl"><div class="h-ball" style="background-image:url(${o.img})"></div></div><b class="h-name">${o.short}</b><div class="h-say"><span class="h-wave"><i></i><i></i><i></i><i></i><i></i></span><span>${o.short}</span><em></em></div></div>`
         : `<div class="c-poi k-${o.kind}" data-p="${i}" style="left:${o.p.x}px;top:${o.p.y}px" aria-label="${o.title}">${PI[o.kind]}</div>`).join('')}
     </div></div>
-    <div class="c-list"><h2>${WALKS.filter(w => !w.free).length} прогулок</h2><div class="c-sort"><span>Сначала</span><button class="on tap" data-s="near">Ближе</button><button class="tap" data-s="cheap">Дешевле</button></div><div class="c-feed"></div><div class="c-fade"></div></div>
+    <div class="c-list"><h2>${WALKS.length} прогулок</h2><div class="c-sort"><span>Сначала</span><button class="on tap" data-s="near">Ближе</button><button class="tap" data-s="cheap">Дешевле</button></div><div class="c-feed"></div><div class="c-fade"></div></div>
     <button class="c-chip c-city tap">${MARK}<span>Тель-Авив</span><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="#282828" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="c-chip c-style tap" aria-label="Стиль карты"><i></i></button>
     <button class="c-chip c-layers tap" aria-label="Слои карты"><svg width="20" height="20" viewBox="0 0 20 20"><g stroke="#282828" stroke-width="1.6" stroke-linecap="round"><path d="M3 5.5h14M3 10h14M3 14.5h14"/></g><g fill="#FFFCF5" stroke="#282828" stroke-width="1.6"><circle cx="13" cy="5.5" r="2"/><circle cx="7" cy="10" r="2"/><circle cx="11.5" cy="14.5" r="2"/></g></svg></button>
     <button class="c-chip c-prof tap" aria-label="Профиль"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="6.8" r="4" fill="#282828"/><path d="M2.9 17.4c.9-3.7 3.7-5.8 7.1-5.8s6.2 2.1 7.1 5.8c.1.6-.3 1.1-.9 1.1H3.8c-.6 0-1-.5-.9-1.1z" fill="#282828"/></svg></button>
-    <div class="c-ctl"><div class="c-seg"><i></i><button class="on" data-v="map">Карта</button><button data-v="list">Список</button></div>
+    <div class="c-ctl"><div class="c-seg"><i></i><button class="c-mine" data-v="mine">Моё</button><button class="on" data-v="map">Карта</button><button data-v="list">Список</button></div>
+      <div class="c-gcard tap soft" role="button" aria-label="Подарок от Юли и Полины: История о том, как рождался Тель-Авив">${ticket()}</div>
       <button class="c-loc tap" aria-label="Я здесь"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M19 3L3.5 9.6l6.3 2.6 2.6 6.3L19 3z" fill="#282828" stroke="#282828" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
     <div class="c-dim"></div>
     <div class="cs"><div class="cs-grab"></div><button class="cs-x tap" aria-label="Закрыть"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9" fill="none" stroke="#282828" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -321,7 +329,6 @@
           <div class="jf-pair jf-revs"><div class="cap"><b>${REVIEWS[0].title}</b><span>${REVIEWS[0].sub}</span></div><div class="jf-strip">${REVIEWS.map((r, i) => `<img class="jf-shot" data-i="${i}" src="${r.src}" alt="">`).join('')}</div></div></div>
         <div class="jf-sec"><div class="j-rule"><span>05 — Полезно знать</span></div>
           <div class="jf-know"><div><b>${KI.inf}Когда угодно</b><span>Прогулка остаётся у вас навсегда</span></div>
-            <div><b>${KI.heart}Вдвоём</b><div class="jf-two"><span>160 ₪ на двоих вместо&nbsp;200&nbsp;₪</span>${w.owned ? '' : '<button class="jf-buy2 tap soft">Купить на двоих</button>'}</div></div>
             <div><b>${KI.off}Без интернета</b><span>Скачайте прогулку заранее — в пути интернет не нужен</span></div></div></div>`;
       // «01 — Тогда» и «04 — Отзывы»: лента, следующий кадр торчит справа; тап — на весь экран
       strip(full.querySelector('.jf-then').parentNode, PHOTOS);
@@ -329,15 +336,13 @@
       const rt = full.querySelector('.jf-route'); rt.addEventListener('click', () => { App.tick(); App.mapFrom(rt); });
       full.querySelector('.jf-cd').addEventListener('click', fragToggle);
       full.querySelector('[data-a=routes]').addEventListener('click', () => App.emit('ui:routes'));
-      // «Вдвоём»: сразу купить на двоих (Андрей 19.11), та же условная покупка
-      const b2 = full.querySelector('.jf-buy2'); if (b2) b2.addEventListener('click', () => { b2.textContent = 'Покупаем на двоих…'; buy(); });
     } else {
       /* 20.11 Андрей: «собери из того, что есть». На лендинге у этих прогулок только название, подзаголовок и длительность,
          на странице оплаты — цена. Точек, фрагмента и маршрута нет — их не выдумываем. */
       const revs = REVIEWS.filter(r => w.rev && r.sub.includes(w.rev));
       const nums = w.free
         ? `<div><b>${w.dur}</b><span>слушать</span></div><div><b>0 ₪</b><span>бесплатно</span></div><div><b>${d.km.replace(' от вас', '')}</b><span>от вас до старта</span></div>`
-        : `<div><b>${w.dur}</b><span>пешком</span></div><div><b>${PRICE}</b><span>за одного</span></div><div><b>160 ₪</b><span>на двоих</span></div>`;
+        : `<div><b>${w.dur}</b><span>пешком</span></div><div><b>${PRICE}</b><span>навсегда</span></div><div><b>${d.km.replace(' от вас', '')}</b><span>от вас до старта</span></div>`;   // 07.12: «на двоих» убрано, скидок нет
       let n = 0; const sec = t => `<div class="j-rule"><span>${String(++n).padStart(2, '0')} — ${t}</span></div>`;
       full.innerHTML = `<div class="jf-head"><div class="jf-bar">${XB(44)}<span>Match · аудиопрогулка</span><span>${idx} / ${WALKS.length}</span></div>
           <h1>${ttl(w)}</h1><div class="jf-meta"><span>${w.sub}</span><span>${w.dur}</span></div></div>
@@ -348,7 +353,6 @@
         ${revs.length ? `<div class="jf-sec">${sec('Отзыв')}<div class="jf-pair jf-revs"><div class="cap"><b>${revs[0].title}</b><span>${revs[0].sub}</span></div><div class="jf-strip">${revs.map((r, i) => `<img class="jf-shot" data-i="${i}" src="${r.src}" alt="">`).join('')}</div></div></div>` : ''}
         <div class="jf-sec">${sec('Полезно знать')}
           <div class="jf-know"><div><b>${KI.inf}Когда угодно</b><span>${w.free ? 'Слушайте в любой день и сколько угодно раз' : 'Прогулка остаётся у вас навсегда'}</span></div>
-            ${w.free ? '' : `<div><b>${KI.heart}Вдвоём</b><div class="jf-two"><span>160 ₪ на двоих вместо&nbsp;200&nbsp;₪</span></div></div>`}
             <div><b>${KI.off}Без интернета</b><span>Скачайте прогулку заранее — в пути интернет не нужен</span></div></div></div>
         <div class="jf-note">В прототипе у этой прогулки нет фрагмента, точек и карты маршрута</div>`;
       if (revs.length) strip(full.querySelector('.jf-revs').parentNode, revs, '12px');
@@ -500,19 +504,27 @@
     if (!w.real) return App.toast('В прототипе работает только «100 лет назад»');
     // куплено: кнопка становится чёрной «Начать прогулку», прогулка начинается по второму нажатию (Андрей 19.11)
     if (w.owned) { fa.pause(); Catalog.hide(true); window.Flow.go({ kind: 'far' }); return; }
+    if (window.Account) { fa.pause(); return window.Account.buy(w); }   // 07.12: настоящий путь покупки
     paying = true; fa.pause();
     say('Покупаем…'); await App.wait(750);
     say('Прогулка ваша'); App.haptic('tap'); await App.wait(850);
     w.owned = true; [payBtn, topBuy].forEach(b => b.classList.add('owned')); say('Начать прогулку');
-    const b2 = full.querySelector('.jf-buy2'); if (b2) b2.remove();
     paying = false;
   };
   payBtn.addEventListener('click', buy); topBuy.addEventListener('click', buy);
 
   // ---- «Карта / Список»
   const seg = q('.c-seg'), thumb = seg.querySelector('i'), segBtns = [...seg.querySelectorAll('button')];
+  // 07.12: «Моё | Карта | Список» — «Моё» появляется у купившего (класс ac-owned ставит account.js) и открывает список только купленных
+  let curView = 'map';
   function view(v) {
-    node.classList.toggle('list', v === 'list'); sbUpdate();
+    curView = v;
+    const mine = v === 'mine';
+    node.classList.toggle('list', v === 'list' || mine); node.classList.toggle('mine', mine); sbUpdate();
+    let n = 0;
+    feed.querySelectorAll('.c-card').forEach(c => { const w = WALKS.find(x => x.id === c.dataset.id), own = !!(w && w.owned); c.hidden = mine && !own; if (own) n++; c.querySelector('em').textContent = w && w.free ? 'Бесплатно' : mine ? 'Не начата' : PRICE; });   // 07.12: в «Моё» вместо цены статус, как на экране 18 в Paper
+    const tk = feed.querySelector('.c-ticket'); if (tk) feed.insertBefore(tk, mine ? feed.querySelector('.c-mhint') : feed.firstChild);   // 08.12: в «Моё» билет под купленными (экран 18), в списке — первым
+    q('.c-list h2').textContent = mine ? `Моё · ${n}` : `${listed.length + 1} прогулок`;   // 07.12: + подарок
     segBtns.forEach(b => b.classList.toggle('on', b.dataset.v === v));
     const b = segBtns.find(x => x.dataset.v === v);
     thumb.style.width = b.offsetWidth + 'px'; thumb.style.transform = `translateX(${b.offsetLeft - 4}px)`;
@@ -520,7 +532,7 @@
   }
   segBtns.forEach(b => b.addEventListener('click', () => { App.tick(); view(b.dataset.v); }));
   const feed = q('.c-feed');
-  /* список «Журнал»: плоские строки с линейками. Бесплатная в списке скрыта, как в макете (Андрей 19.11) — она только на карте.
+  /* список «Журнал»: плоские строки с линейками. 07.12 Андрей: бесплатная прогулка — первой строкой, как подарок (раньше была только на карте).
      Сортировка (19.11): «Сначала: Ближе / Дешевле» справа от «8 прогулок». Расстояние видно в каждой строке.
      Цены пока у всех 100 ₪, поэтому «Дешевле» внутри одной цены тоже ставит ближние выше. */
   const listed = WALKS.filter(w => !w.free);
@@ -528,13 +540,14 @@
   // 20.11 Андрей: проработанные прогулки — наверху списка и со звёздочкой в углу фото, как у пина на карте
   const top = w => w.real ? 0 : w.star ? 1 : 2;
   const thStar = `<svg class="th-star" width="18" height="18" viewBox="-80 -80 160 160"><path d="${STAR}" fill="#FFFCF5" stroke="#FFFCF5" stroke-width="30" stroke-linejoin="round"/><path d="${STAR}" fill="#F2CF4A" stroke="#282828" stroke-width="9" stroke-linejoin="round"/></svg>`;
-  feed.innerHTML = listed.map(w => `<div class="c-card tap soft" data-id="${w.id}"><div class="th" ${thBg(w)}>${w.real ? thStar : ''}</div><div class="tx"><b>${w.title}</b><span>${w.sub}</span><div><span>${w.dur} · ${w.dist.km}</span><em>${PRICE}</em></div></div></div>`).join('');
+  const gift = WALKS.find(w => w.free);
+  feed.innerHTML = `<div class="c-ticket tap soft" data-id="${gift.id}">${ticket()}</div>` + listed.map(w => `<div class="c-card tap soft" data-id="${w.id}"><div class="th" ${thBg(w)}>${w.real ? thStar : ''}</div><div class="tx"><b>${w.title}</b><span>${w.sub}</span><div><span>${w.dur} · ${w.dist.km}</span><em>${PRICE}</em></div></div></div>`).join('') + `<p class="c-mhint">Здесь все ваши прогулки — на любом телефоне, где вы войдёте</p>`;   // 07.12: подсказка под списком «Моё» (предложение)
   let sortBy = 'near';
   function sortList(by, anim) {
     sortBy = by;
     const cmp0 = by === 'cheap' ? (a, b) => a.price - b.price || a.dist.m - b.dist.m : (a, b) => a.dist.m - b.dist.m, cmp = (a, b) => top(a) - top(b) || cmp0(a, b);
     const cards = [...feed.children], before = new Map(cards.map(c => [c, c.offsetTop]));
-    [...listed].sort(cmp).forEach(w => feed.append(feed.querySelector(`[data-id="${w.id}"]`)));
+    [...listed].sort(cmp).forEach(w => feed.append(feed.querySelector(`[data-id="${w.id}"]`))); feed.append(feed.querySelector(".c-mhint"));
     if (anim) cards.forEach(c => {                                     // строки переезжают на новые места
       const dy = before.get(c) - c.offsetTop; if (!dy) return;
       c.style.transition = 'none'; c.style.transform = `translateY(${dy}px)`; void c.offsetWidth;
@@ -544,10 +557,12 @@
   }
   sortList('near');
   node.querySelector('.c-sort').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.s === sortBy) return; App.tick(); sortList(b.dataset.s, true); });
-  App.onTap(feed, e => { const c = e.target.closest('.c-card'); if (!c) return; view('map'); pick(WALKS.findIndex(w => w.id === c.dataset.id), 'full'); });
+  // 07.12: подарок над «Карта / Список»; 08.12 — это билет, «Я здесь» стоит над ним
+  App.onTap(q('.c-gcard'), () => pick(WALKS.findIndex(w => w.free), 'full'));   // 08.12: билет без крестика — тап открывает шторку подарка
+  App.onTap(feed, e => { const c = e.target.closest('.c-card, .c-ticket'); if (!c) return; view('map'); pick(WALKS.findIndex(w => w.id === c.dataset.id), 'full'); });
 
   // ---- «я здесь» и город
-  q('.c-loc').addEventListener('click', () => { if (state) setSheet(''); center(YOU); const y = q('.c-you'); y.classList.remove('ping'); void y.offsetWidth; y.classList.add('ping'); });
+  q('.c-loc').addEventListener('click', () => { if (App.geo === false) return App.toast('Геопозиция выключена — разрешите её в Настройках'); if (state) setSheet(''); center(YOU); const y = q('.c-you'); y.classList.remove('ping'); void y.offsetWidth; y.classList.add('ping'); });
   const CHK = '<svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7.5l3.2 3.2L12 3.8" fill="none" stroke="#FFFCF5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const cityNode = el(`<div class="sheet sh-city"><div class="cs-grab"></div><h2>Город</h2><div>
     <div class="ct-row on tap soft" data-c="tlv"><div class="ph" style="background-image:url(${J}tlv.jpg)"></div><div class="tx"><b>Тель-Авив</b><span>город на песке</span><small>Вы здесь · ${WALKS.length} прогулок</small></div><i>${CHK}</i></div>
@@ -585,7 +600,7 @@
   }
   function routeCard() { return style.walk ? `assets/map/styles/${style.id}/route-card.jpg` : 'assets/map/route-card-flags.svg'; }
 
-  q('.c-prof').addEventListener('click', () => App.toast('Профиля в прототипе нет'));
+  q('.c-prof').addEventListener('click', () => (window.Account ? window.Account.profile() : App.toast('Профиля в прототипе нет')));
 
   /* ---- кружок стиля на карте (20.11, вместо кружков справа от телефона): нажатие — следующий стиль.
      В кружке — превью стиля, который включится. */
@@ -606,7 +621,7 @@
   const Catalog = window.Catalog = {
     show() {
       App.emit('ui:closeall');
-      WALKS.forEach(w => { delete w.owned; });          // для показа: каждый раз заново «Купить»
+      WALKS.forEach(w => { w.owned = !!(window.Account && window.Account.owns(w.id)); });   // 07.12: куплено остаётся (Shift+R — всё заново)
       if (window.Flow) window.Flow.cancel();
       App.audio.pause();
       node.classList.remove('leave'); node.classList.add('on'); App.walk.el.classList.add('gone');
@@ -614,6 +629,19 @@
       // метки падают на карту одна за другой
       pins.forEach((p, i) => { p.classList.remove('drop'); void p.offsetWidth; p.style.animationDelay = 0.25 + i * 0.07 + 's'; p.querySelector('svg').style.animationDelay = 0.25 + i * 0.07 + 's'; p.classList.add('drop'); });
       App.backdrop(D.walk.cover); App.hud('catalog'); document.body.classList.add('cat-on');
+    },
+    // 07.12: первый показ каталога стоит 2–3 тяжёлых кадра отрисовки (огромная карта, метки с тенями).
+    // Онбординг включает каталог заранее, под собой, когда на последнем экране всё замерло, — тогда растворение идёт без рывков.
+    // Подсказки ведущего, фон и падение меток остаются на show().
+    prepare() {
+      if (node.classList.contains('on')) return;
+      node.classList.remove('leave'); node.classList.add('on'); App.walk.el.classList.add('gone');
+      view('map'); setSheet(''); z = 1; place(); center(VIEW);
+      // и разогрев первого открытия прогулки с маршрутом: линия и флажки впервые рисуются тяжело (кадры 50–100 мс)
+      const wr = WALKS.findIndex(w => w.real), route = q('.c-route');
+      if (wr < 0) return;
+      fill(WALKS[wr]); node.classList.add('picked', 'routed'); route.classList.add('on');
+      setTimeout(() => { if (sel < 0) { node.classList.remove('picked', 'routed'); route.classList.remove('on'); } }, 600);
     },
     hide(zoom) {
       if (!fa.paused) fa.pause(); hush(); PoiSheet.close();
@@ -623,6 +651,10 @@
       App.statusLight('cat', false); document.body.classList.remove('cat-on');
     },
     get isOpen() { return node.classList.contains('on'); },
+    // 07.12: прогулка куплена — кнопки шторки становятся «Начать прогулку»
+    markOwned(w) { w.owned = true; if (WALKS[sel] === w) { [payBtn, topBuy].forEach(b => b.classList.add('owned')); say('Начать прогулку'); } },
+    get selected() { return WALKS[sel]; }, node, center: () => center(YOU),
+    reseg() { view(curView); },   // 07.12: после покупки в меню появился «Моё» — бегунок встаёт на место
     walks: WALKS, price: parseInt(PRICE, 10)   // финал прогулки: следующая прогулка со скидкой
   };
   node.classList.toggle('dark', !!style.dark);

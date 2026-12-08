@@ -35,7 +35,7 @@
   const thumb = n => (P(n) && P(n).thumb) || D.walk.cover;
   const parts = n => { const a = window.AUDIODATA[P(n).audio]; return a ? a.parts : []; };
   const total = n => parts(n).reduce((s, x) => s + x.dur, 0);
-  const lenText = n => { const k = parts(n).length; return `${k > 1 ? k + ' части · ' : ''}${App.fmt(total(n))}`; };
+  const lenText = n => App.fmt(total(n));   // 08.12: одна запись на точку — только длина
 
   function setMini(o) {
     mode = o.mode;
