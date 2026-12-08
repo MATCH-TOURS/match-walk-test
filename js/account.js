@@ -4,6 +4,7 @@
    15а «Оплата не прошла» — то же состояние 14; в прототипе вызывается клавишей F на листе App Store.
    Состояние живёт до перезагрузки страницы; Shift+R — заново гостем. Анкета (13) в путь оплаты не входит. */
 (() => {
+  if (window.WALK_ONLY) return;   // 08.12: режим «только прогулка» — модуля нет
   const { $, el, wait } = App;
   const FAST = document.documentElement.classList.contains('fast') || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const PRICE = 100, PACK = '000 ₪';                     // цена пакета — заглушка, как в Paper

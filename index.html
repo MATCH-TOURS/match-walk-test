@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
-<title>Прототип Match</title>
+<title>Match · прогулка</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -12,15 +12,15 @@
 <meta name="theme-color" content="#F4F0E6">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="css/app.css?v=1208181251">
-<link rel="stylesheet" href="css/walk.css?v=1208181251">
-<link rel="stylesheet" href="css/overlays.css?v=1208181251">
-<link rel="stylesheet" href="css/catalog.css?v=1208181251">
-<link rel="stylesheet" href="css/finale.css?v=1208181251">
-<link rel="stylesheet" href="css/panel.css?v=1208181251">
-<link rel="stylesheet" href="css/onboarding.css?v=1208181251">
-<link rel="stylesheet" href="css/account.css?v=1208181251">
-<link rel="stylesheet" href="css/mobile.css?v=1208181251">
+<link rel="stylesheet" href="css/app.css?v=1208183115">
+<link rel="stylesheet" href="css/walk.css?v=1208183115">
+<link rel="stylesheet" href="css/overlays.css?v=1208183115">
+<link rel="stylesheet" href="css/catalog.css?v=1208183115">
+<link rel="stylesheet" href="css/finale.css?v=1208183115">
+<link rel="stylesheet" href="css/panel.css?v=1208183115">
+<link rel="stylesheet" href="css/onboarding.css?v=1208183115">
+<link rel="stylesheet" href="css/account.css?v=1208183115">
+<link rel="stylesheet" href="css/mobile.css?v=1208183115">
 </head>
 <body class="intro">
 
@@ -55,25 +55,28 @@
   <div class="hud-keys"><kbd>→</kbd> шаг вперёд · <kbd>←</kbd> назад · <kbd>.</kbd> к концу рассказа · <kbd>R</kbd> к каталогу · <kbd>H</kbd> скрыть</div>
 </aside>
 
-<script src="js/mapdata.js?v=1208181251"></script>
-<script src="js/audiodata.js?v=1208181251"></script>
-<script src="js/citydata.js?v=1208181251"></script>
-<script src="js/headpaths.js?v=1208181251"></script>
-<script src="js/logo.js?v=1208181251"></script>
-<script src="js/data.js?v=1208181251"></script>
-<script src="js/mobile.js?v=1208181251"></script>
-<script src="js/core.js?v=1208181251"></script>
-<script src="js/map.js?v=1208181251"></script>
-<script src="js/walk.js?v=1208181251"></script>
-<script src="js/overlays.js?v=1208181251"></script>
-<script src="js/catalog.js?v=1208181251"></script>
-<script src="js/flow.js?v=1208181251"></script>
-<script src="js/obcanvas.js?v=1208181251"></script>
-<script src="js/onboarding.js?v=1208181251"></script>
-<script src="js/account.js?v=1208181251"></script>
-<script src="js/panel.js?v=1208181251"></script>
-<script src="js/finale.js?v=1208181251"></script>
-<script src="js/intro.js?v=1208181251"></script>
-<script src="js/geo.js?v=1208181251"></script>
+<!-- 08.12: режим «только прогулка» (для первой сборки): без знакомства, каталога, входа и покупки.
+     В сборке флаг вшит (tools/proto-*.py --walk), локально — ?walk -->
+<script>window.WALK_ONLY = true; if (window.WALK_ONLY) document.body.classList.add('walk-only');</script>
+<script src="js/mapdata.js?v=1208183115"></script>
+<script src="js/audiodata.js?v=1208183115"></script>
+<script src="js/citydata.js?v=1208183115"></script>
+<script src="js/headpaths.js?v=1208183115"></script>
+<script src="js/logo.js?v=1208183115"></script>
+<script src="js/data.js?v=1208183115"></script>
+<script src="js/mobile.js?v=1208183115"></script>
+<script src="js/core.js?v=1208183115"></script>
+<script src="js/map.js?v=1208183115"></script>
+<script src="js/walk.js?v=1208183115"></script>
+<script src="js/overlays.js?v=1208183115"></script>
+<script src="js/catalog.js?v=1208183115"></script>
+<script src="js/flow.js?v=1208183115"></script>
+<script src="js/obcanvas.js?v=1208183115"></script>
+<script src="js/onboarding.js?v=1208183115"></script>
+<script src="js/account.js?v=1208183115"></script>
+<script src="js/panel.js?v=1208183115"></script>
+<script src="js/finale.js?v=1208183115"></script>
+<script src="js/intro.js?v=1208183115"></script>
+<script src="js/geo.js?v=1208183115"></script>
 </body>
 </html>

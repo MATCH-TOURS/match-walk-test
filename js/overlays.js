@@ -245,11 +245,17 @@
     else if (a === 'exit') { Pause.close('exit'); Home.show(); }
     else { Pause.close('end'); leaveWalk(); }
   });
-  const leaveWalk = () => { if (window.Catalog && window.Catalog.show) window.Catalog.show(); else window.Flow.go({ kind: 'far' }); };
+  const leaveWalk = () => {
+    if (window.Catalog && window.Catalog.show) return window.Catalog.show();
+    App.emit('ui:closeall'); A.pause(); window.Flow.go({ kind: 'far' });   // «только прогулка»: завершить = начать сначала
+  };
+  const beforeStart = st => st.kind === 'far' || st.kind === 'near' || (st.kind === 'site' && st.n === 1);
   App.on('ui:x', () => {
     const st = window.Flow.state; if (!st) return;
-    if (st.kind === 'far' || st.kind === 'near' || (st.kind === 'site' && st.n === 1)) leaveWalk(); else Pause.open();
+    if (beforeStart(st)) { if (!window.WALK_ONLY) leaveWalk(); } else Pause.open();
   });
+  // «только прогулка»: до старта выходить некуда — ✕ нет
+  if (window.WALK_ONLY) App.on('flow:state', () => { const st = window.Flow.state; W.el.querySelector('.w-x').hidden = !!st && beforeStart(st); });
 
   // ================================================================ плеер на весь экран + «Все записи»
   /* 01.12 (Paper, «Навигация в прогулке», F и F′): диск CD, под ним запись, дорожка и кнопки (08.12: одна запись на точку — без частей).

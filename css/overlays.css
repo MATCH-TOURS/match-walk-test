@@ -169,3 +169,7 @@
 .h-ph { height: 180px; border-radius: 4px; border: 1.5px solid var(--line); background: repeating-linear-gradient(135deg, #CFC6B2 0, #CFC6B2 1.5px, transparent 1.5px, transparent 12px); }
 .h-l1 { width: 200px; height: 16px; border-radius: 0; background: var(--line); }
 .h-l2 { width: 140px; height: 12px; border-radius: 6px; background: var(--line); }
+
+/* 08.12: «только прогулка» — на главной одна карточка «Продолжить», без профиля и других прогулок */
+.walk-only .home .h-prof, .walk-only .home .h-more { display: none; }
+.walk-only .walk .w-x[hidden] { display: none; }

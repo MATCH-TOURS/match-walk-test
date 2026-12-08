@@ -3,6 +3,7 @@
    Экраны 1, 2, 4 — одно полотно из Paper (js/obcanvas.js, собирает build-ob/build.py), между ними едет камера.
    Экран 3 — отдельный слой поверх полотна. Клавиши ведущего: → ← дальше/назад, Esc и R — сразу к карте. */
 (() => {
+  if (window.WALK_ONLY) return;   // 08.12: режим «только прогулка» — модуля нет
   const { $, el, wait } = App;
   const FAST = document.documentElement.classList.contains('fast');
   const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;

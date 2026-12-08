@@ -34,21 +34,23 @@
       <div class="jf-sec">${rule('Анкета', '2 минуты')}
         <p class="fin-p">Если остались силы на двухминутное усилие, заполните, пожалуйста, небольшую анкету. Ваша обратная связь поможет нам становиться ещё лучше. Спасибо!</p>
         <a class="jf-go tap soft" href="${D.links.form}" target="_blank" rel="noopener"><span>Заполнить анкету</span>${OUT}</a></div>
-      <div class="jf-sec">${rule('Следующая прогулка', '−20%')}
+      ${window.WALK_ONLY ? '' : `<div class="jf-sec">${rule('Следующая прогулка', '−20%')}
         <p class="fin-p">Если захотите пройти ещё одну прогулку — в течение недели на любую из них действует скидка 20%. До встреч!</p>
         ${w ? `<div class="fin-next"><div class="fin-th" style="background-image:url('${w.img}')"></div><div class="fin-nt"><b>${w.title}</b><span>${w.sub} · ${w.dur}</span>
           <span class="fin-price"><b>${sale} ₪</b><s>${price} ₪</s></span></div></div>` : ''}
         <button class="fin-buy tap soft" data-a="buy">Выбрать прогулку со скидкой</button>
         <div class="fin-note">Скидка действует 7 дней</div></div>
-      <button class="jf-go tap soft fin-home" data-a="home"><span>На карту прогулок</span></button>`;
+      <button class="jf-go tap soft fin-home" data-a="home"><span>На карту прогулок</span></button>`}`;
     box.querySelector('.fin-x').addEventListener('click', toCatalog);
-    box.querySelector('[data-a="home"]').addEventListener('click', toCatalog);
-    box.querySelector('[data-a="buy"]').addEventListener('click', () => { toCatalog(); App.toast('Скидка 20% на любую прогулку — 7 дней'); });
+    if (!window.WALK_ONLY) {
+      box.querySelector('[data-a="home"]').addEventListener('click', toCatalog);
+      box.querySelector('[data-a="buy"]').addEventListener('click', () => { toCatalog(); App.toast('Скидка 20% на любую прогулку — 7 дней'); });
+    }
     box.querySelector('.fin-route').addEventListener('click', () => App.emit('map:open'));
   }
   function toCatalog() {
     hide();
-    if (window.Catalog && window.Catalog.show) window.Catalog.show(); else window.Flow.go({ kind: 'far' });
+    if (window.Catalog && window.Catalog.show) window.Catalog.show(); else { App.audio.pause(); window.Flow.go({ kind: 'far' }); }
   }
   function show() {
     render(); box.scrollTop = 0;
