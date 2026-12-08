@@ -200,7 +200,7 @@
     if (st.kind === 'far') {
       W.layout('far'); W.hdr('go'); tile.clear();
       G.set('yard', { mode: 'wide' });
-      W.title(window.MOBILE ? 'Ждём вас на старте' : 'Андрей, ждём вас на точке старта', `${km(toStart.len)} · ${mins(toStart.len)}`);
+      W.title(window.MOBILE ? 'Ждём вас на старте' : 'Ждём вас на точке старта', `${km(toStart.len)} · ${mins(toStart.len)}`);
       settle(st, prev);
     }
     else if (st.kind === 'near') {
@@ -210,7 +210,7 @@
       turnTile(toStart, NEAR_S, 630);
       if (stepped && prev && prev.kind === 'far') {
         await walkAlong(toStart, 0, NEAR_S, 3.6, { r0: 420, r1: 180, box: W.box.walk, onFrame: (rem, s) => {
-          W.title(rem > 700 ? (window.MOBILE ? 'Ждём вас на старте' : 'Андрей, ждём вас на точке старта') : 'Вы почти рядом', `${km(rem)} · ${mins(rem)}`);
+          W.title(rem > 700 ? (window.MOBILE ? 'Ждём вас на старте' : 'Ждём вас на точке старта') : 'Вы почти рядом', `${km(rem)} · ${mins(rem)}`);
           turnTile(toStart, s, rem);
         } });
       } else settle(st, prev);

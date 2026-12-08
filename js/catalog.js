@@ -496,7 +496,7 @@
   peek.addEventListener('click', () => state === 'peek' && setSheet('full'));
 
   /* Покупка условная: настоящего экрана оплаты в UI пока нет. Кнопка показывает, что прогулка куплена,
-     и каталог раскрывается в прогулку: «Андрей, ждём вас на точке старта». */
+     и каталог раскрывается в прогулку: «Ждём вас на точке старта». */
   let paying = false;
   const say = text => [payBtn, topBuy].forEach(b => { const o = b.querySelector('span:not(.out)'); const n = el(`<span class="pre">${text}</span>`); b.append(n); void n.offsetWidth; if (o) { o.classList.add('out'); setTimeout(() => o.remove(), 300); } n.classList.remove('pre'); });
   const buy = async () => {
